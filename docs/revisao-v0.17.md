@@ -1,0 +1,7 @@
+# Defender v0.17 — observação Windows alargada
+
+Novo perfil opt-in com dez regras (oito novas, duas anteriores), com fontes oficiais Microsoft e matriz de cobertura/limitações. Não altera configurações do Windows. Os eventos rotineiros de processo, rede e ficheiro do Sysmon não são tratados como ataque. O canal de origem é validado no caminho nativo; os dois aliases existentes de logon exigem Security + fornecedor exato. Metadados com separador ambíguo são rejeitados. Mantêm-se os tipos numéricos genéricos e o perfil original de duas regras, evitando alterar os IDs dos eventos normais já existentes.
+
+As verificações de origem em XML servem para classificação, não autenticação de eventos importados. O perfil é um conjunto de sinais para triagem, incluindo mudanças administrativas legítimas. Não há deteção autónoma de malware, comprovação de elevação de privilégios ou estimativa de taxa de deteção. Próximo gate: continuidade da recolha através de bookmark/commit durável e testes de falhas; execução Windows nativa continua pendente de VM dedicada.
+
+Validação em 24/12: 51 testes Rust (quatro novos), Clippy com warnings como erro, cross-check Windows sem funcionalidades pesadas, e todos os testes de integração: CPU/RAM/taxa de tarefas reais; alerta live no painel; RBAC; concorrência/reconexão da fila; captura benigna; smoke; mTLS; desktop/mobile e workflow virtual. Evidência em test-results-v0.17.txt. Não houve execução Windows nativa, IA real ou contenção real.

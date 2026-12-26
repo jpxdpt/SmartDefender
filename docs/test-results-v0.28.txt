@@ -1,0 +1,115 @@
+=== Rust release test + clippy + Windows MSVC minimal check ===
+    Finished `release` profile [optimized] target(s) in 1m 11s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 1m 51s
+    Finished `dev` profile [unoptimized] target(s) in 51.34s
+=== Integration tests: optimized Linux exact v0.28 binary ===
+=== smoke_test.py ===
+PASS: replay → journal → restart → dedup → XML normalisation
+PASS: deterministic investigation demonstration, no execution
+PASS: loopback model and multi-step agent protocol, scoped evidence, invalid responses/tools rejected (mock only)
+PASS: dashboard API, 3 events / 1 alert, assets, CSP, host allowlist
+PASS: live filesystem notifications on isolated benign temporary fixtures, metadata only, no action
+PASS: real benign file events → authenticated loopback ingest → SQLite → dashboard; wrong token and endpoint rejected
+PASS: durable local queue, wrong token retains batch, idempotent retry acknowledged and removed
+PASS: multi-organisation collector, hashed scoped tokens, independent endpoint clocks, separate databases, dedup
+All smoke checks passed.
+=== mtls_test.py ===
+PASS: TLS 1.3, client certificate required, untrusted CA rejected, certificate/token mismatch rejected, endpoint binding, valid accredited ingest, durable mTLS queue retry/dedup.
+=== capture_queue_test.py ===
+PASS: live benign capture commits batches while running, retains queue offline, acknowledges on reconnect, detects file activity with no path/content exposure.
+=== queue_delivery_test.py ===
+PASS: append while ACK held; two concurrent senders acknowledge once locally; malformed ACK retains batch and stops.
+PASS: finite supervised loop backs off offline, reconnects to actual collector, drains concurrent append; 401 stops without deletion.
+=== resource_signal_test.py ===
+PASS: actual Linux kernel task-rate sample, persisted through live queue and collector, triggers typed lab rule; evidence contains measured rate, not synthetic replay.
+=== operators_test.py ===
+PASS: authenticated role enforcement, cross-organisation read/write rejection, correct actors in virtual audit, no legacy simulation bypass.
+PASS: browser consoles for viewer, analyst, approver, responder; separate organisations, logout clears data; mobile layout.
+=== capacity_browser_test.py ===
+PASS: synthetic boundary fixture actual DB counts drive 80% warning, 100% limit, read-only browser export and mobile layout; no retention deletion.
+=== operator_ai_policy_test.py ===
+PASS: mocked model policy, roles/tenant scope, request fields, single inference gate, unaffected overview, no plan change, audit commit failure denies result, history scoped, tampering rejected and unavailable model fails without fallback.
+=== browser_test.py ===
+PASS: browser desktop/mobile, incident counts, evidence investigation, approved virtual simulation and persisted approve/verify/rollback workflow (0 real operations).
+=== live_dashboard_test.py ===
+PASS: real heartbeat, live automatic dashboard updates, genuine OS file notifications through queue and collector, actual rule alert and evidence. No synthetic replay.
+=== native_demo_test.py ===
+PASS: native executable-only launcher, actual browser, real heartbeat/metrics and benign file alert; no automatic AI.
+PASS: finite duration closes own components and removes temp directory.
+PASS: signal SIGINT closes only owned components and removes temporary directory.
+PASS: signal SIGTERM closes only owned components and removes temporary directory.
+=== Actual live benchmark, no browser/AI ===
+Trial 1: observed real alert after 811.2 ms
+Trial 2: observed real alert after 812.1 ms
+Trial 3: observed real alert after 711.4 ms
+Trial 4: observed real alert after 706.6 ms
+Trial 5: observed real alert after 711.7 ms
+{
+  "first_write_to_api_alert_ms": {
+    "min": 706.61,
+    "median": 711.731,
+    "max": 812.091
+  },
+  "idle": {
+    "endpoint": {
+      "cpu_percent_one_core_median": 0.124,
+      "rss_mib_median_of_medians": 12.785,
+      "rss_mib_max_observed": 12.934
+    },
+    "central": {
+      "cpu_percent_one_core_median": 1.494,
+      "rss_mib_median_of_medians": 13.93,
+      "rss_mib_max_observed": 14.105
+    },
+    "combined": {
+      "cpu_percent_one_core_median": 1.618,
+      "rss_mib_median_of_medians": 26.781,
+      "rss_mib_max_observed": 26.891
+    }
+  },
+  "burst": {
+    "endpoint": {
+      "cpu_percent_one_core_median": 0.33,
+      "rss_mib_median_of_medians": 12.859,
+      "rss_mib_max_observed": 13.059
+    },
+    "central": {
+      "cpu_percent_one_core_median": 1.491,
+      "rss_mib_median_of_medians": 14.18,
+      "rss_mib_max_observed": 14.23
+    },
+    "combined": {
+      "cpu_percent_one_core_median": 1.814,
+      "rss_mib_median_of_medians": 27.031,
+      "rss_mib_max_observed": 27.141
+    }
+  }
+}
+=== Extracted Linux release package ===
+PASS: archive integrity, complete manifest, executable machine/format and checksum.
+PASS: extracted optimized Linux binary and actual launcher produced live heartbeat, real OS file alert and metrics.
+PASS: packaged lab exits cleanly.
+=== Full Windows x64 cross release, complete default features ===
+PASS: Rust 1.100.1 + LLVM MinGW UCRT 20261215, x86_64-pc-windows-gnullvm; build optimized 5m50s. Static PE32+ AMD64 11501568 bytes, SHA256 12cbd2e99ca294973e144fe9fbf3afe334daba0d647fb348905c444e3e4888ac. Imports event log / bookmarks / metrics / signals present. No native Windows execution.
+PASS: archive integrity, complete manifest, executable machine/format and checksum.
+Windows PE verified statically. Native execution intentionally not performed.

@@ -1,0 +1,21 @@
+      Loaded 1689 security advisories (from ../defender-toolchain/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (204 crate dependencies)
+Crate:     curve25519-dalek
+Version:   4.1.3
+Title:     Scalar Multiplication Arithmetic Bug in AVX-512 Backend
+Date:      2026-11-29
+ID:        RUSTSEC-2026-0620
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0620
+Solution:  Upgrade to >=5.1.0 (patched)
+
+Crate:     chrono
+Version:   0.4.46
+Warning:   unmaintained
+Title:     chrono is unmaintained
+Date:      2026-09-14
+ID:        RUSTSEC-2026-0543
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0543
+Solution:  No fixed upgrade is available!
+
+error: 1 vulnerability found!
+warning: 1 allowed warning found

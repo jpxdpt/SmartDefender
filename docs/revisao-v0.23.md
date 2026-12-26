@@ -1,0 +1,9 @@
+# Defender v0.23 — demonstração nativa sem Python
+
+O binário tem demo-lab <segundos> [modelo porta] para gerir apenas os seus próprios componentes e uma pasta temporária de laboratório. Portas do collector/painel atribuídas pelo SO, credenciais efémeras CSPRNG, autenticação separada por papel, watcher real e 12 ficheiros benignos de teste. Duração 30–600 segundos, paragem por Ctrl+C/SIGTERM Unix, cleanup verificado. O modelo opcional é um serviço loopback iniciado separadamente; o launcher não o inicia, descarrega ou encerra. Recusa política de assinatura externa configurada, não a desativa. Sem instalação de serviços, alteração de máquina, dados pessoais ou contenção real. Python permanece opcional para preparação do modelo/testes, não é requisito do launcher.
+
+Ensaio browser real da demo nativa: heartbeat, métricas, alerta do watcher; encerramento finito, SIGINT e SIGTERM removem pasta própria. Ensaio nativo com Qwen CPU real: escolha file_activity, quatro evidências, review_evidence, auditado, 17,604 s, zero operações reais, serviço do modelo continuou a responder após fechamento do laboratório. Sem validação no Windows nativo. Full cross release Windows bem-sucedido e verificação estática do PE/imports.
+
+Auditoria RustSec atualizada de 219 dependências bloqueadas: nenhuma vulnerabilidade conhecida assinalada, um aviso de manutenção do chrono. Código, documentação e resultados de testes separados dos binários privados. Ver distribution.md e test-results-v0.23-*.
+
+Validação final: 72 testes Rust (dois novos), Clippy e cross-check MSVC leve; todas as regressões reais Linux e de política/mTLS/RBAC/browser passaram. O Linux release otimizado foi extraído do ZIP e o launcher próprio produziu heartbeat, métricas e alerta real, encerrando sem input. Ambos os pacotes privados v0.23 verificados, Windows apenas estaticamente; SHA e requisitos em distribution.md. O launcher do pacote v0.23 não invoca Python.

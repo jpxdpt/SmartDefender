@@ -1,0 +1,11 @@
+# High priority here is an exercise threshold, NOT evidence of a real compromise.
+# Actual filesystem notifications are captured from a dedicated benign test folder.
+- id: LAB-LIVE-FILE-BURST
+  version: "1.0"
+  severity: high
+  summary: Atividade intensa em pasta de laboratório; investigar contexto
+  source: filesystem.notify
+  event_type: filesystem.change
+  threshold: 10
+  window_seconds: 10
+  cooldown_seconds: 60

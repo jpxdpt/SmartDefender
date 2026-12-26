@@ -1,0 +1,101 @@
+# Política opt-in de laboratório; não altera a auditoria nem instala agentes.
+# Inclui os dois exemplos anteriores, mais sinais de segurança/saúde.
+# Example only: repeated failed logons are a signal for investigation, not proof of compromise.
+- id: WINDOWS-LOGON-FAILURE-DEMO
+  version: "1.0"
+  severity: medium
+  summary: Várias falhas de autenticação num equipamento; investigar contexto
+  source: Security:Microsoft-Windows-Security-Auditing
+  event_type: windows.security.logon_failure
+  threshold: 5
+  window_seconds: 60
+  cooldown_seconds: 120
+- id: WINDOWS-AV-SIGNAL-DEMO
+  version: "1.0"
+  severity: high
+  summary: O Microsoft Defender Antivirus registou uma deteção; confirmar estado da remediação
+  source: Microsoft-Windows-Windows Defender/Operational:Microsoft-Windows-Windows Defender
+  event_type: windows.event.1116
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 0
+
+- id: WINDOWS-AUDIT-LOG-CLEARED
+  version: "1.0"
+  severity: high
+  summary: O registo de auditoria Security foi limpo; verificar autorização e continuidade da recolha
+  source: Security:Microsoft-Windows-Eventlog
+  event_type: windows.event.1102
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 0
+
+- id: WINDOWS-AUDIT-POLICY-CHANGE
+  version: "1.0"
+  severity: medium
+  summary: Política de auditoria alterada; confirmar alteração planeada
+  source: Security:Microsoft-Windows-Security-Auditing
+  event_type: windows.event.4719
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 60
+
+- id: WINDOWS-SERVICE-INSTALL
+  version: "1.0"
+  severity: low
+  summary: Serviço instalado; validar se corresponde a instalação autorizada
+  source: Security:Microsoft-Windows-Security-Auditing
+  event_type: windows.event.4697
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 60
+
+- id: WINDOWS-SCHEDULED-TASK-CREATED
+  version: "1.0"
+  severity: low
+  summary: Tarefa agendada criada; confirmar se corresponde a operação autorizada
+  source: Security:Microsoft-Windows-Security-Auditing
+  event_type: windows.event.4698
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 60
+
+- id: WINDOWS-LOCAL-GROUP-MEMBER-ADDED
+  version: "1.0"
+  severity: low
+  summary: Membro adicionado a grupo de segurança local; verificar contexto e autorização
+  source: Security:Microsoft-Windows-Security-Auditing
+  event_type: windows.event.4732
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 60
+
+- id: WINDOWS-AV-REALTIME-DISABLED
+  version: "1.0"
+  severity: high
+  summary: Antivírus registou desativação da proteção em tempo real; verificar estado atual
+  source: Microsoft-Windows-Windows Defender/Operational:Microsoft-Windows-Windows Defender
+  event_type: windows.event.5001
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 0
+
+- id: WINDOWS-SYSMON-CONFIG-CHANGE
+  version: "1.0"
+  severity: medium
+  summary: Configuração do Sysmon alterada; verificar continuidade da monitorização
+  source: Microsoft-Windows-Sysmon/Operational:Microsoft-Windows-Sysmon
+  event_type: windows.event.16
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 60
+
+- id: WINDOWS-SYSMON-INTERNAL-ERROR
+  version: "1.0"
+  severity: medium
+  summary: Sysmon registou erro interno; verificar saúde da recolha
+  source: Microsoft-Windows-Sysmon/Operational:Microsoft-Windows-Sysmon
+  event_type: windows.event.255
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 60

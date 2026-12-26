@@ -1,0 +1,46 @@
+[
+  {
+    "path": ".gitignore",
+    "sha256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368"
+  },
+  {
+    "path": "Cargo.lock",
+    "sha256": "855132c615ef8efd65337ffa49b0e8fc3ffefbd95fff1c49f90fc778f62dcf7d"
+  },
+  {
+    "path": "Cargo.toml",
+    "sha256": "07c26c079c29484ef5c0634f16d1d10db636a7ea272551356e5acc0e0e2449c5"
+  },
+  {
+    "path": "README.md",
+    "sha256": "d64e4d029fec4a2cf25cddd13b29f4e4bc9bc85578ad7e5bc01572290e4f1698"
+  },
+  {
+    "path": "src/lib.rs",
+    "sha256": "377f2f48604b38911ee27c9031cfcb2d839a027a56e21bcf96a08fe0096eaa42"
+  },
+  {
+    "path": "src/main.rs",
+    "sha256": "6fefd84626dbdfda0d3056c5c8c43a1545f4504f1cd8b7b3e3dfdf86b29cf5e8"
+  },
+  {
+    "path": "docs/catalogo-funcional-wazuh.md",
+    "sha256": "a70b994b5b0ba0102ba751fa954de46e2030d52b337d8008e5c5433f02a30cde"
+  },
+  {
+    "path": "docs/inventario-wazuh.md",
+    "sha256": "f87699e035cebd9918bc136e1f7a408287cb15151fdcd18af691cf0e5b2f1469"
+  },
+  {
+    "path": "examples/events.jsonl",
+    "sha256": "a9267016b8a9da31a9dc663937d0d897f22bf17ba2b372fbd7ea5ca6431ba000"
+  },
+  {
+    "path": "examples/rules.yaml",
+    "sha256": "3a7342c9e690e1e46c16e04b1cdd86cec02f1c7cfede76fa26552db267f01b99"
+  },
+  {
+    "path": "tests/detector.rs",
+    "sha256": "39442262c561b85daf34715da6bfae544dea040ab5ab7536f089ccac262b10e8"
+  }
+]

@@ -1,0 +1,19 @@
+- id: SYNTHETIC-CORRELATION-DEMO
+  version: "1.0"
+  severity: high
+  summary: Sinais sintéticos complementares presentes numa janela
+  source: synthetic
+  event_type: synthetic.signal_a
+  required_event_types: [synthetic.signal_b]
+  threshold: 3
+  window_seconds: 10
+  cooldown_seconds: 60
+- id: FILESYSTEM-BURST-DEMO
+  version: "1.0"
+  severity: medium
+  summary: Atividade intensa em pasta; pode resultar de atividade legítima
+  source: filesystem.notify
+  event_type: filesystem.change
+  threshold: 5
+  window_seconds: 10
+  cooldown_seconds: 30

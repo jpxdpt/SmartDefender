@@ -1,0 +1,3 @@
+PASS: archive integrity, complete manifest, executable machine/format and checksum.
+PASS: extracted optimized Linux binary and actual launcher produced live heartbeat, real OS file alert and metrics.
+PASS: packaged lab exits cleanly.

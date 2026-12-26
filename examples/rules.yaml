@@ -1,0 +1,8 @@
+- id: DEMO-FILE-CHANGES-01
+  version: "1.0"
+  severity: high
+  summary: Alterações frequentes em ficheiros de teste
+  event_type: synthetic.file_changed
+  threshold: 3
+  window_seconds: 10
+  cooldown_seconds: 60

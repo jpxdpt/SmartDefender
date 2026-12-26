@@ -1,0 +1,4 @@
+PASS: mocked model policy, roles/tenant scope, request fields, single inference gate, unaffected overview, no plan change, audit commit failure denies result, history scoped, tampering rejected and unavailable model fails without fallback.
+PASS: actual browser + Qwen CPU + actual live file alert; analyst opt-in, valid evidence, no automatic inference, no plan, viewer has no model access, mobile, logout, and persisted scoped history passed.
+Model choice: {'evidence': [1, 2, 3, 4], 'observation': 'file_activity', 'recommendation': 'review_evidence'} elapsed ms: 20085
+PASS: offline model visibly fails, no silent deterministic fallback.

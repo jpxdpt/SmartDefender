@@ -1,0 +1,6 @@
+   Compiling defender-detector v0.20.0 ([copia-cloud]/defender)
+    Finished `dev` profile [unoptimized] target(s) in 5.54s
+PASS: mocked model policy, roles/tenant scope, request fields, single inference gate, unaffected overview, no plan change, unavailable model fails without fallback.
+PASS: actual browser + Qwen CPU + actual live file alert; analyst opt-in, valid evidence, no automatic inference, no plan, viewer has no model access, mobile and logout passed.
+Model choice: {'observation': 'file_activity', 'evidence': [1, 2, 3, 4], 'recommendation': 'review_evidence'} elapsed ms: 7069
+PASS: offline model visibly fails, no silent deterministic fallback.

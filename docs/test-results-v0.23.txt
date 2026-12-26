@@ -1,0 +1,386 @@
+    Finished `test` profile [unoptimized] target(s) in 0.51s
+     Running unittests src/lib.rs (target/debug/build/defender-detector/d994e96c049277d8/out/defender_detector-d994e96c049277d8)
+
+running 7 tests
+test demo_lab::tests::readiness_only_accepts_actual_loopback_port ... ok
+test health::tests::cpu_delta_uses_real_counters_and_rejects_reset ... ok
+test health::tests::memory_parse_is_bounded_and_validated ... ok
+test demo_lab::tests::tokens_and_temp_are_bounded_and_cleanup ... ok
+test health::tests::task_rate_is_interval_normalized_and_rejects_bad_counters ... ok
+test health::tests::kernel_task_counter_observes_benign_child_processes ... ok
+test health::tests::samples_real_os_without_fabricating_first_cpu ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running unittests src/main.rs (target/debug/build/defender-detector/384fae2c1c5b03c8/out/defender_detector-384fae2c1c5b03c8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bookmarks.rs (target/debug/build/defender-detector/b419d69c52789446/out/bookmarks-b419d69c52789446)
+
+running 7 tests
+test bookmark_shape_and_single_channel_are_checked ... ok
+test batch_preserves_committed_prefix_after_source_gap ... ok
+test commit_is_atomic_and_scope_is_exclusive ... ok
+test missing_bookmark_after_commit_is_not_treated_as_fresh_queue ... ok
+test ack_drains_batch_but_retains_checkpoint_for_restart ... ok
+test restart_and_concurrent_writer_cas_and_rollback_on_db_failure ... ok
+test full_queue_never_advances_bookmark_and_generic_queue_not_adopted ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/capture_queue.rs (target/debug/build/defender-detector/2d4113bbaf7860bd/out/capture_queue-2d4113bbaf7860bd)
+
+running 3 tests
+test queue_must_be_outside_observed_directory ... ok
+test mixed_endpoint_aborts_without_partial_batch ... ok
+test batch_flushes_on_idle_and_preserves_prefix_on_capture_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/detector.rs (target/debug/build/defender-detector/ae8d9c828172098a/out/detector-ae8d9c828172098a)
+
+running 5 tests
+test rejects_invalid_rules ... ok
+test benign_and_different_endpoints_do_not_trigger ... ok
+test duplicates_do_not_count_and_out_of_order_is_rejected ... ok
+test cooldown_suppresses_repeated_alerts ... ok
+test replay_example_is_deterministic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/evaluation.rs (target/debug/build/defender-detector/18e7d39311db65dc/out/evaluation-18e7d39311db65dc)
+
+running 1 test
+test fixture_corpus_reports_known_false_positive_without_hiding_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hardening.rs (target/debug/build/defender-detector/6d2cec1963d2c731/out/hardening-6d2cec1963d2c731)
+
+running 18 tests
+test input_line_limit_is_enforced ... ok
+test capacity_rejection_does_not_advance_clock_or_drop_state ... ok
+test inclusive_window_and_cooldown_boundary ... ok
+test expired_states_and_dedup_are_reclaimed ... ok
+test conflicting_duplicate_is_rejected ... ok
+test endpoint_clocks_are_independent_and_restore_preserves_them ... ok
+test delayed_exact_duplicate_does_not_change_watermark ... ok
+test source_and_multi_signal_rule ... ok
+test snapshot_restores_multiple_signals_and_cooldown ... ok
+test xml_rejects_bad_metadata_and_dtd ... ok
+test snapshot_rejects_bad_watermark_or_bad_evidence ... ok
+test windows_defender_signal_requires_matching_provider ... ok
+test xml_normalizes_system_only ... ok
+test incidents_group_same_endpoint_within_time_window_only ... ok
+test journal_independent_endpoint_clocks_persist ... ok
+test journal_rolls_back_malformed_batch_and_rejects_rule_changes ... ok
+test journal_migrates_v02_and_detects_checkpoint_divergence ... ok
+test journal_deduplicates_between_restarts_and_recovers_window ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/health.rs (target/debug/build/defender-detector/6d3711e8d1e36043/out/health-6d3711e8d1e36043)
+
+running 2 tests
+test legacy_event_bytes_still_canonical_and_health_bound_to_heartbeat ... ok
+test health_and_heartbeat_recency_are_returned_with_correct_scope ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/investigation_history.rs (target/debug/build/defender-detector/27c60d3cc00ebe0b/out/investigation_history-27c60d3cc00ebe0b)
+
+running 6 tests
+test record_and_head_rollback_together_on_failed_update ... ok
+test invalid_result_never_commits ... ok
+test persisted_history_reopens_and_is_scoped_newest_first ... ok
+test tampering_and_truncation_are_detected ... ok
+test missing_head_fails_instead_of_reinitializing ... ok
+test concurrent_appends_serialize_and_history_is_bounded ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/investigator.rs (target/debug/build/defender-detector/8ed0bd8457d1910a/out/investigator-8ed0bd8457d1910a)
+
+running 5 tests
+test rejects_cross_endpoint_or_unknown_evidence ... ok
+test demo_is_explicitly_not_ai_and_no_actions_run ... ok
+test rejects_untyped_action_and_extra_fields ... ok
+test containment_never_executes ... ok
+test simulation_is_approval_bound_and_virtual_only ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/local_structured.rs (target/debug/build/defender-detector/908ddbf9f7ba17ee/out/local_structured-908ddbf9f7ba17ee)
+
+running 5 tests
+test unavailable_local_model_fails_without_fallback ... ok
+test model_schema_does_not_allow_actions_or_untrusted_ids ... ok
+test host_binds_model_selection_to_actual_event_refs ... ok
+test rejects_wrong_scope_unsupported_observations_and_indices ... ok
+test rejects_incomplete_wrong_model_and_invalid_server_reply ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/metric_rules.rs (target/debug/build/defender-detector/f165415f8628a20a/out/metric_rules-f165415f8628a20a)
+
+running 2 tests
+test metric_rule_schema_fails_closed_and_old_rules_serialization_unchanged ... ok
+test metric_rules_ignore_unavailable_and_low_values_and_correlate_per_endpoint ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/signed_rules.rs (target/debug/build/defender-detector/446877af81b45d4e/out/signed_rules-446877af81b45d4e)
+
+running 2 tests
+test cli_fails_closed_when_signature_or_key_missing ... ok
+test signed_rules_require_exact_bytes_and_the_pinned_key ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/spool.rs (target/debug/build/defender-detector/0cb6461f4f70ce9c/out/spool-0cb6461f4f70ce9c)
+
+running 2 tests
+test queue_rejects_mixed_and_out_of_order_batches_without_partial_write ... ok
+test queue_scopes_endpoint_bounds_and_duplicate_pending_batch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/version.rs (target/debug/build/defender-detector/979a0a86ac3d8696/out/version-979a0a86ac3d8696)
+
+running 1 test
+test cli_reports_actual_build_and_features ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/windows_observation.rs (target/debug/build/defender-detector/ea869ec60c347d50/out/windows_observation-ea869ec60c347d50)
+
+running 4 tests
+test aliases_require_correct_channel_and_provider_and_native_binding ... ok
+test previous_logon_rule_still_needs_five_failures_on_same_endpoint ... ok
+test routine_context_is_not_promoted_to_an_attack ... ok
+test eight_new_signals_are_exact_and_keep_numeric_types ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/workflow.rs (target/debug/build/defender-detector/2d573c0ad110c591/out/workflow-2d573c0ad110c591)
+
+running 2 tests
+test approval_execution_rollback_requires_expected_state_and_records_audit ... ok
+test tampered_audit_rejects_transition ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests defender_detector
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking cfg-if v1.0.5
+    Checking stable_deref_trait v1.2.1
+    Checking itoa v1.0.19
+    Checking pin-project-lite v0.2.19
+    Checking bytes v1.12.2
+    Checking libc v0.2.192
+    Checking log v0.4.35
+    Checking futures-core v0.3.34
+    Checking zerofrom v0.1.8
+    Checking typenum v1.20.1
+    Checking smallvec v1.16.7
+    Checking bitflags v2.13.2
+    Checking serde_core v1.0.230
+    Checking memchr v2.8.4
+    Checking yoke v0.8.4
+    Checking litemap v0.8.3
+    Checking writeable v0.6.4
+    Checking zeroize v1.9.2
+    Checking zerovec v0.11.9
+    Checking utf_types v1.0.0
+    Checking zerotrie v0.2.5
+    Checking tracing-core v0.1.37
+    Checking http v1.6.0
+    Checking utf8_iter v1.1.0
+    Checking percent-encoding v2.3.2
+    Checking futures-sink v0.3.34
+    Checking sync_wrapper v1.0.3
+    Checking tower-service v0.3.3
+    Checking tracing v0.1.45
+    Checking futures-task v0.3.34
+    Checking futures-io v0.3.34
+    Checking slab v0.4.12
+    Checking icu_normalizer_data v2.4.0
+    Checking icu_properties_data v2.4.0
+    Checking rustls-pki-types v1.16.0
+    Checking futures-util v0.3.34
+    Checking try-lock v0.2.5
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking untrusted v0.9.0
+    Checking subtle v2.6.1
+    Checking icu_collections v2.4.0
+    Checking want v0.3.2
+    Checking httparse v1.10.1
+    Checking icu_locale_core v2.4.0
+    Checking http-body v1.1.0
+    Checking hybrid-array v0.4.16
+    Checking form_urlencoded v1.2.3
+    Checking once_cell v1.21.4
+    Checking atomic-waker v1.1.2
+    Checking foldhash v0.2.0
+    Checking httpdate v1.0.4
+    Checking tower-layer v0.3.3
+    Checking hashbrown v0.17.2
+    Checking generic-array v0.14.7
+    Checking futures-channel v0.3.34
+    Checking serde v1.0.230
+    Checking ipnet v2.12.3
+    Checking icu_provider v2.4.0
+    Checking ryu v1.0.23
+    Checking base64 v0.23.1
+    Checking cpufeatures v0.3.2
+    Checking zmij v1.0.23
+    Checking http-body-util v0.1.5
+    Checking icu_normalizer v2.4.0
+    Checking mio v1.2.6
+    Checking socket2 v0.6.7
+    Checking getrandom v0.2.17
+    Checking icu_properties v2.4.0
+    Checking serde_json v1.0.157
+    Checking ring v0.17.14
+    Checking block-buffer v0.12.3
+    Checking crypto-common v0.2.2
+    Checking tokio v1.55.0
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+    Checking inotify-sys v0.1.8
+    Checking webpki-roots v1.0.12
+    Checking same-file v1.0.6
+    Checking linux-raw-sys v0.12.1
+    Checking mime v0.3.18
+    Checking signature v3.0.0
+    Checking equivalent v1.0.3
+    Checking indexmap v2.15.0
+    Checking serde_urlencoded v0.7.1
+    Checking rustix v1.1.7
+    Checking ed25519 v3.0.0
+    Checking axum-core v0.5.6
+    Checking inotify v0.11.5
+    Checking digest v0.11.3
+    Checking sha2 v0.11.3
+    Checking curve25519-dalek v5.1.0
+    Checking walkdir v2.5.1
+    Checking nix v0.32.0
+    Checking libsqlite3-sys v0.39.1
+    Checking num-traits v0.2.19
+    Checking digest v0.10.7
+    Checking idna_adapter v1.2.2
+    Checking getrandom v0.4.4
+    Checking hashlink v0.12.3
+    Checking rustls-webpki v0.103.17
+    Checking idna v1.1.0
+    Checking serde_path_to_error v0.1.20
+    Checking notify-types v2.3.1
+    Checking fallible-iterator v0.3.0
+    Checking fallible-streaming-iterator v0.1.9
+    Checking rustls v0.23.49
+    Checking libyaml-rs v0.3.0
+    Checking matchit v0.8.4
+    Checking url v2.5.9
+    Checking iana-time-zone v0.1.65
+    Checking cpufeatures v0.2.17
+    Checking fastrand v2.5.0
+    Checking base64 v0.22.1
+    Checking sha2 v0.10.9
+    Checking chrono v0.4.46
+    Checking rusqlite v0.41.1
+    Checking notify v8.2.2
+    Checking ed25519-dalek v3.0.0
+    Checking ctrlc v3.5.4
+    Checking yaml_serde v0.10.7
+    Checking quick-xml v0.41.0
+    Checking tempfile v3.27.0
+    Checking hyper v1.13.1
+    Checking tower v0.5.3
+    Checking tokio-rustls v0.26.6
+    Checking tower-http v0.6.11
+    Checking hyper-util v0.1.22
+    Checking hyper-rustls v0.27.11
+    Checking axum v0.8.9
+    Checking reqwest v0.12.28
+    Checking defender-detector v0.23.0 ([copia-cloud]/defender)
+    Finished `dev` profile [unoptimized] target(s) in 56.05s
+ Downloading crates ...
+  Downloaded windows-implement v0.60.2
+  Downloaded windows-interface v0.59.3
+  Downloaded windows-result v0.4.1
+  Downloaded windows-strings v0.5.1
+  Downloaded winapi-util v0.1.11
+  Downloaded windows-link v0.2.1
+  Downloaded windows-core v0.62.2
+  Downloaded windows-sys v0.61.2
+    Checking typenum v1.20.1
+   Compiling serde_core v1.0.230
+    Checking windows-link v0.2.1
+   Compiling syn v3.0.10
+   Compiling cpufeatures v0.3.2
+   Compiling serde v1.0.230
+   Compiling libc v0.2.192
+    Checking cfg-if v1.0.5
+   Compiling zmij v1.0.23
+    Checking windows-sys v0.61.2
+   Compiling curve25519-dalek v5.1.0
+   Compiling num-traits v0.2.19
+    Checking zeroize v1.9.2
+    Checking bitflags v2.13.2
+    Checking hashbrown v0.17.2
+    Checking itoa v1.0.19
+    Checking equivalent v1.0.3
+    Checking subtle v2.6.1
+    Checking memchr v2.8.4
+    Checking signature v3.0.0
+   Compiling serde_json v1.0.157
+    Checking ed25519 v3.0.0
+    Checking notify-types v2.3.1
+    Checking libyaml-rs v0.3.0
+    Checking log v0.4.35
+    Checking hybrid-array v0.4.16
+    Checking ryu v1.0.23
+    Checking indexmap v2.15.0
+    Checking block-buffer v0.12.3
+    Checking crypto-common v0.2.2
+    Checking winapi-util v0.1.11
+    Checking same-file v1.0.6
+    Checking digest v0.11.3
+    Checking walkdir v2.5.1
+    Checking sha2 v0.11.3
+    Checking notify v8.2.2
+   Compiling serde_derive v1.0.230
+    Checking ed25519-dalek v3.0.0
+    Checking quick-xml v0.41.0
+    Checking chrono v0.4.46
+    Checking yaml_serde v0.10.7
+    Checking defender-detector v0.23.0 ([copia-cloud]/defender)
+    Finished `dev` profile [unoptimized] target(s) in 40.52s
+    Finished `dev` profile [unoptimized] target(s) in 1.51s
+PASS: actual Linux kernel task-rate sample, persisted through live queue and collector, triggers typed lab rule; evidence contains measured rate, not synthetic replay.
+PASS: real heartbeat, live automatic dashboard updates, genuine OS file notifications through queue and collector, actual rule alert and evidence. No synthetic replay.
+PASS: append while ACK held; two concurrent senders acknowledge once locally; malformed ACK retains batch and stops.
+PASS: finite supervised loop backs off offline, reconnects to actual collector, drains concurrent append; 401 stops without deletion.
+PASS: authenticated role enforcement, cross-organisation read/write rejection, correct actors in virtual audit, no legacy simulation bypass.
+PASS: browser consoles for viewer, analyst, approver, responder; separate organisations, logout clears data; mobile layout.
+PASS: mocked model policy, roles/tenant scope, request fields, single inference gate, unaffected overview, no plan change, audit commit failure denies result, history scoped, tampering rejected and unavailable model fails without fallback.
+PASS: live benign capture commits batches while running, retains queue offline, acknowledges on reconnect, detects file activity with no path/content exposure.
+PASS: replay → journal → restart → dedup → XML normalisation
+PASS: deterministic investigation demonstration, no execution
+PASS: loopback model and multi-step agent protocol, scoped evidence, invalid responses/tools rejected (mock only)
+PASS: dashboard API, 3 events / 1 alert, assets, CSP, host allowlist
+PASS: live filesystem notifications on isolated benign temporary fixtures, metadata only, no action
+PASS: real benign file events → authenticated loopback ingest → SQLite → dashboard; wrong token and endpoint rejected
+PASS: durable local queue, wrong token retains batch, idempotent retry acknowledged and removed
+PASS: multi-organisation collector, hashed scoped tokens, independent endpoint clocks, separate databases, dedup
+All smoke checks passed.
+PASS: TLS 1.3, client certificate required, untrusted CA rejected, certificate/token mismatch rejected, endpoint binding, valid accredited ingest, durable mTLS queue retry/dedup.
+PASS: browser desktop/mobile, incident counts, evidence investigation, approved virtual simulation and persisted approve/verify/rollback workflow (0 real operations).

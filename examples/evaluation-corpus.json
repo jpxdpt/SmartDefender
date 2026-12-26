@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "normal-single",
+      "description": "Atividade sintética normal com sinal isolado",
+      "expected_rules": [],
+      "events": [
+        {
+          "schema_version": 1,
+          "event_id": "e0",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:00Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e1",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:01Z",
+          "event_type": "synthetic.benign"
+        }
+      ]
+    },
+    {
+      "id": "missing-context",
+      "description": "Vários sinais A sem B; regra não deve disparar",
+      "expected_rules": [],
+      "events": [
+        {
+          "schema_version": 1,
+          "event_id": "e0",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:00Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e1",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:01Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e2",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:02Z",
+          "event_type": "synthetic.signal_a"
+        }
+      ]
+    },
+    {
+      "id": "correlated",
+      "description": "Sinais sintéticos A e B no mesmo equipamento",
+      "expected_rules": [
+        "SYNTHETIC-CORRELATION-DEMO"
+      ],
+      "events": [
+        {
+          "schema_version": 1,
+          "event_id": "e0",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:00Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e1",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:01Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e2",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:02Z",
+          "event_type": "synthetic.signal_b"
+        }
+      ]
+    },
+    {
+      "id": "separate-machines",
+      "description": "Sinais em equipamentos diferentes",
+      "expected_rules": [],
+      "events": [
+        {
+          "schema_version": 1,
+          "event_id": "e0",
+          "endpoint_id": "LAB-A",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:00Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e1",
+          "endpoint_id": "LAB-A",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:01Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e2",
+          "endpoint_id": "LAB-B",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:02Z",
+          "event_type": "synthetic.signal_b"
+        }
+      ]
+    },
+    {
+      "id": "expired-window",
+      "description": "Sinal complementar fora da janela",
+      "expected_rules": [],
+      "events": [
+        {
+          "schema_version": 1,
+          "event_id": "e0",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:00Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e1",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:01Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e2",
+          "endpoint_id": "LAB",
+          "source": "synthetic",
+          "timestamp_utc": "2026-12-23T22:00:20Z",
+          "event_type": "synthetic.signal_b"
+        }
+      ]
+    },
+    {
+      "id": "wrong-source",
+      "description": "Tipos coincidentes, mas origem não autorizada pela regra",
+      "expected_rules": [],
+      "events": [
+        {
+          "schema_version": 1,
+          "event_id": "e0",
+          "endpoint_id": "LAB",
+          "source": "other",
+          "timestamp_utc": "2026-12-23T22:00:00Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e1",
+          "endpoint_id": "LAB",
+          "source": "other",
+          "timestamp_utc": "2026-12-23T22:00:01Z",
+          "event_type": "synthetic.signal_a"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e2",
+          "endpoint_id": "LAB",
+          "source": "other",
+          "timestamp_utc": "2026-12-23T22:00:02Z",
+          "event_type": "synthetic.signal_b"
+        }
+      ]
+    },
+    {
+      "id": "file-burst",
+      "description": "Notificações benignas de ensaio representando uma atividade intensa que merece revisão",
+      "expected_rules": [
+        "FILESYSTEM-BURST-DEMO"
+      ],
+      "events": [
+        {
+          "schema_version": 1,
+          "event_id": "e0",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:00Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e1",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:01Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e2",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:02Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e3",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:03Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e4",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:04Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e5",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:05Z",
+          "event_type": "filesystem.change"
+        }
+      ]
+    },
+    {
+      "id": "file-normal",
+      "description": "Alterações esparsas e normais",
+      "expected_rules": [],
+      "events": [
+        {
+          "schema_version": 1,
+          "event_id": "e0",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:00Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e1",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:20Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e2",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:40Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e3",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:01:00Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e4",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:01:20Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e5",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:01:40Z",
+          "event_type": "filesystem.change"
+        }
+      ]
+    },
+    {
+      "id": "file-copy-benign",
+      "description": "Cópia legítima intensa pode disparar aviso; este caso demonstra uma lacuna contextual",
+      "expected_rules": [],
+      "events": [
+        {
+          "schema_version": 1,
+          "event_id": "e0",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:00Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e1",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:01Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e2",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:02Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e3",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:03Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e4",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:04Z",
+          "event_type": "filesystem.change"
+        },
+        {
+          "schema_version": 1,
+          "event_id": "e5",
+          "endpoint_id": "LAB",
+          "source": "filesystem.notify",
+          "timestamp_utc": "2026-12-23T22:00:05Z",
+          "event_type": "filesystem.change"
+        }
+      ]
+    }
+  ]
+}

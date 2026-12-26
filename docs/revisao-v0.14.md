@@ -1,0 +1,8 @@
+# Defender v0.14 — CPU e RAM reais no painel
+
+- O heartbeat pode transportar métricas reais agregadas de CPU (diferença dos contadores entre amostras) e memória física visível ao sistema operativo. Linux usa /proc/stat e /proc/meminfo; Windows usa APIs GetSystemTimes/GlobalMemoryStatusEx. Nenhuma lista de processos, comandos, utilizadores, ficheiros ou endereços é recolhida.
+- A primeira amostra de CPU e intervalos inválidos mostram indisponível, nunca um zero inventado. Validação de intervalos e RAM total/disponível, rejeição de métricas em evento que não seja heartbeat. Eventos sem health mantêm serialização antiga; teste de compatibilidade confirma bytes.
+- O painel autenticado apresenta duas barras de recursos para cada agente, marcando amostra antiga e estado de heartbeat. O teste live confirma que ambos os valores vieram da captura real e chegaram ao painel por fila/collector, juntamente com as notificações de ficheiros e um alerta sem replay.
+- CPU/RAM são contexto operacional, não detetores de invasão. Em contentores podem refletir a visão do SO em vez do limite de quota. Só Linux foi executado; Windows foi validado por compilação cruzada do agente leve, não em VM. Sem alteração ou execução no computador pessoal.
+- 43 testes Rust, Clippy, Windows cross-check, teste live CPU/RAM/heartbeat e alerta real, fila concorrente, RBAC/browser, smoke, mTLS e browser passaram.
+- Próximos: sinais defensivos adicionais de telemetria de processos e segurança, deteção e classificação baseada em contexto, investigação real local se viável, integração de demo e validação de limites. 

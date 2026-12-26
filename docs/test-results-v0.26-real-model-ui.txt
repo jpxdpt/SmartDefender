@@ -1,0 +1,3 @@
+PASS: native lab + actual CPU model + real watcher alert + durable audit and browser verified, no real operations.
+Actual local model response: {'evidence': [1, 2, 3, 4], 'observation': 'file_activity', 'recommendation': 'review_evidence'} elapsed ms: 37877
+PASS: model-enabled native launcher stopped its own lab and did not stop the separate local model.

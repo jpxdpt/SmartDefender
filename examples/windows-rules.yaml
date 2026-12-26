@@ -1,0 +1,19 @@
+# Example only: repeated failed logons are a signal for investigation, not proof of compromise.
+- id: WINDOWS-LOGON-FAILURE-DEMO
+  version: "1.0"
+  severity: medium
+  summary: Várias falhas de autenticação num equipamento; investigar contexto
+  source: Security:Microsoft-Windows-Security-Auditing
+  event_type: windows.security.logon_failure
+  threshold: 5
+  window_seconds: 60
+  cooldown_seconds: 120
+- id: WINDOWS-AV-SIGNAL-DEMO
+  version: "1.0"
+  severity: high
+  summary: O Microsoft Defender Antivirus registou uma deteção; confirmar estado da remediação
+  source: Microsoft-Windows-Windows Defender/Operational:Microsoft-Windows-Windows Defender
+  event_type: windows.event.1116
+  threshold: 1
+  window_seconds: 30
+  cooldown_seconds: 0

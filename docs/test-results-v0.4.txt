@@ -1,0 +1,79 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+   Compiling defender-detector v0.4.0 ([copia-cloud]/defender)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.23s
+     Running unittests src/lib.rs (target/debug/build/defender-detector/8f42c5c93b57c7cb/out/defender_detector-8f42c5c93b57c7cb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/defender-detector/0790e779483e4407/out/defender_detector-0790e779483e4407)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/detector.rs (target/debug/build/defender-detector/8cb11c10dfd887d9/out/detector-8cb11c10dfd887d9)
+
+running 5 tests
+test benign_and_different_endpoints_do_not_trigger ... ok
+test duplicates_do_not_count_and_out_of_order_is_rejected ... ok
+test rejects_invalid_rules ... ok
+test cooldown_suppresses_repeated_alerts ... ok
+test replay_example_is_deterministic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hardening.rs (target/debug/build/defender-detector/c8eea9434c69dc60/out/hardening-c8eea9434c69dc60)
+
+running 18 tests
+test conflicting_duplicate_is_rejected ... ok
+test delayed_exact_duplicate_does_not_change_watermark ... ok
+test capacity_rejection_does_not_advance_clock_or_drop_state ... ok
+test expired_states_and_dedup_are_reclaimed ... ok
+test endpoint_clocks_are_independent_and_restore_preserves_them ... ok
+test inclusive_window_and_cooldown_boundary ... ok
+test input_line_limit_is_enforced ... ok
+test snapshot_rejects_bad_watermark_or_bad_evidence ... ok
+test snapshot_restores_multiple_signals_and_cooldown ... ok
+test source_and_multi_signal_rule ... ok
+test xml_rejects_bad_metadata_and_dtd ... ok
+test windows_defender_signal_requires_matching_provider ... ok
+test xml_normalizes_system_only ... ok
+test journal_rolls_back_malformed_batch_and_rejects_rule_changes ... ok
+test incidents_group_same_endpoint_within_time_window_only ... ok
+test journal_independent_endpoint_clocks_persist ... ok
+test journal_deduplicates_between_restarts_and_recovers_window ... ok
+test journal_migrates_v02_and_detects_checkpoint_divergence ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/investigator.rs (target/debug/build/defender-detector/479bc0e5e324e343/out/investigator-479bc0e5e324e343)
+
+running 5 tests
+test containment_never_executes ... ok
+test rejects_cross_endpoint_or_unknown_evidence ... ok
+test demo_is_explicitly_not_ai_and_no_actions_run ... ok
+test rejects_untyped_action_and_extra_fields ... ok
+test simulation_is_approval_bound_and_virtual_only ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests defender_detector
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+PASS: replay → journal → restart → dedup → XML normalisation
+PASS: deterministic investigation demonstration, no execution
+PASS: loopback model and multi-step agent protocol, scoped evidence, invalid responses/tools rejected (mock only)
+PASS: dashboard API, 3 events / 1 alert, assets, CSP, host allowlist
+PASS: live filesystem notifications on isolated benign temporary fixtures, metadata only, no action
+PASS: real benign file events → authenticated loopback ingest → SQLite → dashboard; wrong token and endpoint rejected
+PASS: multi-organisation collector, hashed scoped tokens, independent endpoint clocks, separate databases, dedup
+All smoke checks passed.
+PASS: browser desktop/mobile, incident counts, evidence investigation, approved virtual simulation (0 real operations).

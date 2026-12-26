@@ -1,0 +1,6 @@
+# Checkpoint 24/12/2026 08:46 UTC — v0.28
+Restaurado ZIP v0.27, SHA256 e baseline 11/11 verificados. Nenhuma operação na máquina pessoal.
+ 
+Versão de laboratório v0.28: real benchmark Linux release cinco ensaios, mediana 711,731 ms desde início da escrita até alerta no API; 5/5, 10 refs por alerta. Endpoint ~0,124% de um núcleo/12,785 MiB RSS mediana em repouso sob consultas API; ~0,330%/12,859 MiB em atividade. Sem browser/modelo/ações; RSS pode contar páginas partilhadas, não extrapolar Windows. Readiness report e quickstart, 82 Rust testes release + Clippy + cross-check Windows MSVC mínimo + regressões Linux reais/fixtures passaram. Pacote Linux v0.28 verificou binário/manifest, executou launcher real e encerrou limpo. Ver docs/revisao-v0.28.md e docs/test-results-v0.28.txt. Sem lógica nova de deteção.
+ 
+Windows full release v0.28 x64 gnullvm compilado na cloud às 08:52; PE32+ AMD64 11501568 bytes, SHA256 12cbd2e99ca294973e144fe9fbf3afe334daba0d647fb348905c444e3e4888ac, importações Event Log/bookmarks/métricas/sinais presentes; nunca executar na máquina pessoal, teste estático apenas. Vídeo só 10:00 com UI real e modelo opcional local, duração laboratório 300–600s, mascarar tokens, não fingir duração. Entrega final às 09:30 com source+binários correspondentes, relatório, limitações.

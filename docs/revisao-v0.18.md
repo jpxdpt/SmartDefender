@@ -1,0 +1,5 @@
+# Defender v0.18 — recuperar posição de leitura Windows
+
+Nova captura experimental opt-in por fila dedicada e canal único, com bookmark e lote persistidos atomicamente, CAS para impedir progresso de outro produtor, preservação do marcador depois do ACK e rejeição explícita de inconsistências. Primeira execução usa registos antigos ainda retidos; reinícios usam o cursor comprometido sem fallback silencioso. A implementação nativa Win32 compilou no alvo Windows leve; a ponte completa transport ainda não foi compilada nem executada num Windows real. Os testes portáteis utilizam XML de fixture, SQLite real e um ACK de laboratório, não eventos capturados nativamente.
+
+58 testes Rust (sete novos), Clippy, cross-check Windows leve, e regressões completas Linux live: métricas agregadas reais, fila, reconexão, captura benigna, dashboard, RBAC, TLS, browser e resposta virtual. Resultados em test-results-v0.18.txt. Nenhum teste na máquina pessoal; nenhuma ação de contenção real. Ver windows-bookmarks.md para fontes primárias, limitações e modo de operação.

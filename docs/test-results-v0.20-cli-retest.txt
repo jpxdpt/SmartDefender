@@ -1,0 +1,11 @@
+Model runtime: version: 1.2.0-dev (build 13681, commit 1d113fe07)
+Actual local model response: {"observation": "file_activity", "evidence": [1, 2, 3, 4], "recommendation": "review_evidence"}
+Host validated: O modelo selecionou atividade de ficheiros. Confirmar se corresponde a trabalho legítimo; estes metadados não comprovam intrusão.
+Actual live alert evidence refs selected: 4
+Measured model+transport elapsed ms: 3538
+PASS: real CPU inference over real benign filesystem alert, schema and evidence validated, no actions executed.
+Actual local model response: {"observation": "resource_measurements", "evidence": [1], "recommendation": "review_evidence"}
+Host validated: O modelo selecionou medições de recursos. Rever a carga e o contexto; não demonstram por si só atividade maliciosa.
+Actual live alert evidence refs selected: 1
+Measured model+transport elapsed ms: 2089
+PASS: real CPU inference over actual aggregate kernel resource measurements, no actions executed.

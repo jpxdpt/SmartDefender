@@ -1,0 +1,297 @@
+{
+  "measurement_time_utc": "2026-12-24T08:42:07.436147+00:00",
+  "binary_info": {
+    "arch": "x86_64",
+    "features": {
+      "agent": true,
+      "dashboard": true,
+      "demo_lab": true,
+      "journal": true,
+      "transport": true,
+      "windows_event_log": false
+    },
+    "mode": "observation_only_no_real_containment",
+    "name": "defender-detector",
+    "os": "linux",
+    "version": "0.28.0"
+  },
+  "binary_sha256": "e009b31751c4936fd6427255d43b1f8d09ad3b7fea113687ddc14d295f64f5b4",
+  "logical_cpus_visible": 9,
+  "memory_gib_visible": 9.73,
+  "clock_ticks_per_second": 100,
+  "sample_interval_target_ms": 100.0,
+  "description": "Actual filesystem notification to authenticated API, release executable if configured; no browser, no AI. RSS is summed per owned process, shared pages may be counted twice. CPU is expressed as percent of one logical core. Timing includes observer poll and delivery batching.",
+  "trials": [
+    {
+      "idle": {
+        "seconds": 8.002,
+        "samples": 81,
+        "endpoint": {
+          "cpu_percent_one_core": 0.25,
+          "rss_mib_median": 12.785,
+          "rss_mib_peak": 12.785
+        },
+        "central": {
+          "cpu_percent_one_core": 4.624,
+          "rss_mib_median": 13.957,
+          "rss_mib_peak": 13.957
+        },
+        "combined": {
+          "cpu_percent_one_core": 4.874,
+          "rss_mib_median": 26.742,
+          "rss_mib_peak": 26.742
+        }
+      },
+      "burst": {
+        "seconds": 6.036,
+        "samples": 62,
+        "endpoint": {
+          "cpu_percent_one_core": 0.497,
+          "rss_mib_median": 12.785,
+          "rss_mib_peak": 12.785
+        },
+        "central": {
+          "cpu_percent_one_core": 2.485,
+          "rss_mib_median": 14.207,
+          "rss_mib_peak": 14.207
+        },
+        "combined": {
+          "cpu_percent_one_core": 2.982,
+          "rss_mib_median": 26.992,
+          "rss_mib_peak": 26.992
+        },
+        "first_write_to_api_alert_ms": 811.156,
+        "last_no_alert_observation_ms_since_first_write": 715.343,
+        "write_batch_duration_ms": 975.577,
+        "rule": "LAB-LIVE-FILE-BURST",
+        "real_alerts": 1,
+        "evidence_count": 10
+      }
+    },
+    {
+      "idle": {
+        "seconds": 8.05,
+        "samples": 82,
+        "endpoint": {
+          "cpu_percent_one_core": 0.124,
+          "rss_mib_median": 12.656,
+          "rss_mib_peak": 12.656
+        },
+        "central": {
+          "cpu_percent_one_core": 1.739,
+          "rss_mib_median": 13.93,
+          "rss_mib_peak": 14.055
+        },
+        "combined": {
+          "cpu_percent_one_core": 1.863,
+          "rss_mib_median": 26.586,
+          "rss_mib_peak": 26.711
+        }
+      },
+      "burst": {
+        "seconds": 6.065,
+        "samples": 62,
+        "endpoint": {
+          "cpu_percent_one_core": 0.33,
+          "rss_mib_median": 12.781,
+          "rss_mib_peak": 12.781
+        },
+        "central": {
+          "cpu_percent_one_core": 1.484,
+          "rss_mib_median": 14.18,
+          "rss_mib_peak": 14.18
+        },
+        "combined": {
+          "cpu_percent_one_core": 1.814,
+          "rss_mib_median": 26.961,
+          "rss_mib_peak": 26.961
+        },
+        "first_write_to_api_alert_ms": 812.091,
+        "last_no_alert_observation_ms_since_first_write": 711.512,
+        "write_batch_duration_ms": 970.978,
+        "rule": "LAB-LIVE-FILE-BURST",
+        "real_alerts": 1,
+        "evidence_count": 10
+      }
+    },
+    {
+      "idle": {
+        "seconds": 8.041,
+        "samples": 82,
+        "endpoint": {
+          "cpu_percent_one_core": 0.124,
+          "rss_mib_median": 12.934,
+          "rss_mib_peak": 12.934
+        },
+        "central": {
+          "cpu_percent_one_core": 1.368,
+          "rss_mib_median": 13.848,
+          "rss_mib_peak": 13.848
+        },
+        "combined": {
+          "cpu_percent_one_core": 1.492,
+          "rss_mib_median": 26.781,
+          "rss_mib_peak": 26.781
+        }
+      },
+      "burst": {
+        "seconds": 6.041,
+        "samples": 62,
+        "endpoint": {
+          "cpu_percent_one_core": 0.166,
+          "rss_mib_median": 13.059,
+          "rss_mib_peak": 13.059
+        },
+        "central": {
+          "cpu_percent_one_core": 1.324,
+          "rss_mib_median": 13.973,
+          "rss_mib_peak": 13.973
+        },
+        "combined": {
+          "cpu_percent_one_core": 1.49,
+          "rss_mib_median": 27.031,
+          "rss_mib_peak": 27.031
+        },
+        "first_write_to_api_alert_ms": 711.393,
+        "last_no_alert_observation_ms_since_first_write": 611.939,
+        "write_batch_duration_ms": 972.016,
+        "rule": "LAB-LIVE-FILE-BURST",
+        "real_alerts": 1,
+        "evidence_count": 10
+      }
+    },
+    {
+      "idle": {
+        "seconds": 8.033,
+        "samples": 82,
+        "endpoint": {
+          "cpu_percent_one_core": 0.249,
+          "rss_mib_median": 12.734,
+          "rss_mib_peak": 12.734
+        },
+        "central": {
+          "cpu_percent_one_core": 1.369,
+          "rss_mib_median": 14.105,
+          "rss_mib_peak": 14.105
+        },
+        "combined": {
+          "cpu_percent_one_core": 1.618,
+          "rss_mib_median": 26.84,
+          "rss_mib_peak": 26.84
+        }
+      },
+      "burst": {
+        "seconds": 6.025,
+        "samples": 62,
+        "endpoint": {
+          "cpu_percent_one_core": 0.332,
+          "rss_mib_median": 12.859,
+          "rss_mib_peak": 12.859
+        },
+        "central": {
+          "cpu_percent_one_core": 1.66,
+          "rss_mib_median": 14.23,
+          "rss_mib_peak": 14.23
+        },
+        "combined": {
+          "cpu_percent_one_core": 1.992,
+          "rss_mib_median": 27.09,
+          "rss_mib_peak": 27.09
+        },
+        "first_write_to_api_alert_ms": 706.61,
+        "last_no_alert_observation_ms_since_first_write": 607.133,
+        "write_batch_duration_ms": 973.672,
+        "rule": "LAB-LIVE-FILE-BURST",
+        "real_alerts": 1,
+        "evidence_count": 10
+      }
+    },
+    {
+      "idle": {
+        "seconds": 8.034,
+        "samples": 82,
+        "endpoint": {
+          "cpu_percent_one_core": 0.124,
+          "rss_mib_median": 12.934,
+          "rss_mib_peak": 12.934
+        },
+        "central": {
+          "cpu_percent_one_core": 1.494,
+          "rss_mib_median": 13.895,
+          "rss_mib_peak": 13.957
+        },
+        "combined": {
+          "cpu_percent_one_core": 1.618,
+          "rss_mib_median": 26.828,
+          "rss_mib_peak": 26.891
+        }
+      },
+      "burst": {
+        "seconds": 6.037,
+        "samples": 62,
+        "endpoint": {
+          "cpu_percent_one_core": 0.166,
+          "rss_mib_median": 13.059,
+          "rss_mib_peak": 13.059
+        },
+        "central": {
+          "cpu_percent_one_core": 1.491,
+          "rss_mib_median": 14.082,
+          "rss_mib_peak": 14.082
+        },
+        "combined": {
+          "cpu_percent_one_core": 1.656,
+          "rss_mib_median": 27.141,
+          "rss_mib_peak": 27.141
+        },
+        "first_write_to_api_alert_ms": 711.731,
+        "last_no_alert_observation_ms_since_first_write": 612.043,
+        "write_batch_duration_ms": 971.534,
+        "rule": "LAB-LIVE-FILE-BURST",
+        "real_alerts": 1,
+        "evidence_count": 10
+      }
+    }
+  ],
+  "summary": {
+    "first_write_to_api_alert_ms": {
+      "min": 706.61,
+      "median": 711.731,
+      "max": 812.091
+    },
+    "idle": {
+      "endpoint": {
+        "cpu_percent_one_core_median": 0.124,
+        "rss_mib_median_of_medians": 12.785,
+        "rss_mib_max_observed": 12.934
+      },
+      "central": {
+        "cpu_percent_one_core_median": 1.494,
+        "rss_mib_median_of_medians": 13.93,
+        "rss_mib_max_observed": 14.105
+      },
+      "combined": {
+        "cpu_percent_one_core_median": 1.618,
+        "rss_mib_median_of_medians": 26.781,
+        "rss_mib_max_observed": 26.891
+      }
+    },
+    "burst": {
+      "endpoint": {
+        "cpu_percent_one_core_median": 0.33,
+        "rss_mib_median_of_medians": 12.859,
+        "rss_mib_max_observed": 13.059
+      },
+      "central": {
+        "cpu_percent_one_core_median": 1.491,
+        "rss_mib_median_of_medians": 14.18,
+        "rss_mib_max_observed": 14.23
+      },
+      "combined": {
+        "cpu_percent_one_core_median": 1.814,
+        "rss_mib_median_of_medians": 27.031,
+        "rss_mib_max_observed": 27.141
+      }
+    }
+  }
+}

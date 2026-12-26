@@ -1,0 +1,38 @@
+# Optional laboratory examples, not production baselines and not proof of intrusion.
+# A matching heartbeat must meet the typed metric condition. Threshold counts samples.
+- id: RESOURCE-TASK-BURST
+  version: "1.0"
+  severity: medium
+  summary: Taxa agregada elevada de criação de tarefas; investigar contexto
+  source: defender.agent
+  event_type: agent.heartbeat
+  metric_filter:
+    metric: task_creations_per_second
+    at_least: 40
+  threshold: 3
+  window_seconds: 10
+  cooldown_seconds: 60
+- id: RESOURCE-CPU-PRESSURE
+  version: "1.0"
+  severity: medium
+  summary: Pressão sustentada de CPU; investigar disponibilidade
+  source: defender.agent
+  event_type: agent.heartbeat
+  metric_filter:
+    metric: cpu_basis_points
+    at_least: 9000
+  threshold: 3
+  window_seconds: 10
+  cooldown_seconds: 60
+- id: RESOURCE-MEMORY-PRESSURE
+  version: "1.0"
+  severity: medium
+  summary: Pressão sustentada de memória; investigar disponibilidade
+  source: defender.agent
+  event_type: agent.heartbeat
+  metric_filter:
+    metric: memory_used_basis_points
+    at_least: 9000
+  threshold: 3
+  window_seconds: 10
+  cooldown_seconds: 60

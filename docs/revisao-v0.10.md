@@ -1,0 +1,10 @@
+# Defender v0.10 — captura com fila local durável
+
+- A captura de notificações de ficheiros alimenta diretamente a fila local, sem passagem por ficheiros JSONL. Lote limitado a 64 eventos ou 64 KiB; descarregamento aproximadamente a cada 250 ms quando há eventos pendentes, incluindo em períodos de silêncio; descarrega também ao terminar.
+- Em caso de erro da fonte, preserva o prefixo observado que conseguiu persistir e devolve erro. Erro de escrita interrompe a captura e identifica o lote não persistido. Uma interrupção abrupta pode perder o lote ainda em memória. Não é uma garantia de entrega exatamente uma vez em todas as falhas.
+- Impede armazenar a fila na própria pasta observada, evitando que os ficheiros SQLite realimentem o sensor. Uma fila com identidade de outro endpoint é rejeitada antes de começar.
+- Comando `queue-capture-files` validado de ponta a ponta: ficheiros benignos temporários → lotes persistidos durante a captura → tentativa com collector offline preserva todos os eventos → envio autenticado após iniciar collector → alerta na base de dados. Nenhum conteúdo ou nome dos ficheiros de teste exposto nos eventos.
+- Interface de captura Windows também recebe ticks em períodos de silêncio; `queue-capture` integra essa interface. A compilação cruzada do agente leve verifica a interface nativa, não a versão completa com SQLite. Execução Windows e compilação do pacote completo requerem ambiente dedicado.
+- Não se alterou a versão original do utilizador. A origem foi recuperada e confirmada byte a byte através dos SHA-256 dos 11 ficheiros originais.
+- 38 testes Rust, Clippy, cross-check Windows leve, teste de captura/fila, smoke, mTLS e browser (desktop/mobile); consultar test-results-v0.10.txt. Nenhuma operação real de contenção.
+- Próximos gates: autenticação e autorização por organização no painel de operadores; fila com ciclo de envio supervisionado e backoff; recuperação de eventos Windows; testes de carga e avaliação de precisão; IA real e resposta real só em ambiente autorizado e controlado.

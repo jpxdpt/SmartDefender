@@ -1,0 +1,12 @@
+      Loaded 1689 security advisories (from ../defender-toolchain/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (208 crate dependencies)
+Crate:     chrono
+Version:   0.4.46
+Warning:   unmaintained
+Title:     chrono is unmaintained
+Date:      2026-09-14
+ID:        RUSTSEC-2026-0543
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0543
+Solution:  No fixed upgrade is available!
+
+warning: 1 allowed warning found

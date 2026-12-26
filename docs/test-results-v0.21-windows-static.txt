@@ -1,0 +1,29 @@
+PASS: full default-feature Windows x64 gnullvm optimized binary linked (not executed).
+PE32+ AMD64, console, 64-bit.
+SHA256: 8c088810db92bad014db183b71bd5eb0ca6aef55a3a8419957d1957cb5fe6f0e
+Bytes: 11015168
+Imports: only listed Windows system/API-set DLL names; no separate LLVM runtime or SQLite DLL imported.
+DLLs:
+kernel32.dll
+wevtapi.dll
+api-ms-win-core-synch-l1-2-0.dll
+api-ms-win-crt-stdio-l1-1-0.dll
+api-ms-win-crt-locale-l1-1-0.dll
+api-ms-win-crt-runtime-l1-1-0.dll
+api-ms-win-crt-heap-l1-1-0.dll
+api-ms-win-crt-private-l1-1-0.dll
+api-ms-win-crt-string-l1-1-0.dll
+ws2_32.dll
+api-ms-win-crt-time-l1-1-0.dll
+api-ms-win-crt-utility-l1-1-0.dll
+api-ms-win-crt-math-l1-1-0.dll
+ntdll.dll
+bcryptprimitives.dll
+api-ms-win-crt-environment-l1-1-0.dll
+api-ms-win-crt-filesystem-l1-1-0.dll
+bcrypt.dll
+ADVAPI32.dll
+api-ms-win-crt-convert-l1-1-0.dll
+
+Verified native symbols: EvtSubscribe, EvtCreateBookmark, EvtUpdateBookmark, EvtRender, GetSystemTimes, GlobalMemoryStatusEx.
+Execution and Windows permissions/behavior NOT validated.

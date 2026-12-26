@@ -1,0 +1,5 @@
+    Finished `dev` profile [unoptimized] target(s) in 0.67s
+PASS: native executable-only launcher, actual browser, real heartbeat/metrics and benign file alert; no automatic AI.
+PASS: finite duration closes own components and removes temp directory.
+PASS: signal SIGINT closes only owned components and removes temporary directory.
+PASS: signal SIGTERM closes only owned components and removes temporary directory.

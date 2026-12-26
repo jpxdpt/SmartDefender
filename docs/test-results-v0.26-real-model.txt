@@ -1,0 +1,23 @@
+    Finished `dev` profile [unoptimized] target(s) in 0.28s
+Model runtime: version: 1.2.0-dev (build 13681, commit 1d113fe07)
+Actual local model response: {"observation": "file_activity", "evidence": [1, 2, 3, 4], "recommendation": "review_evidence"}
+Host validated: O modelo selecionou atividade de ficheiros. Confirmar se corresponde a trabalho legítimo; estes metadados não comprovam intrusão.
+Actual live alert evidence refs selected: 4
+Measured model+transport elapsed ms: 31541
+Measured input context bytes / ungrouped bytes: 228 941 groups: 1
+PASS: real CPU inference over real benign filesystem alert, schema and evidence validated, no actions executed.
+Actual local model response: {"observation": "resource_measurements", "evidence": [1], "recommendation": "review_evidence"}
+Host validated: O modelo selecionou medições de recursos. Rever a carga e o contexto; não demonstram por si só atividade maliciosa.
+Actual live alert evidence refs selected: 1
+Measured model+transport elapsed ms: 25378
+Measured input context bytes / ungrouped bytes: 331 328 groups: 1
+PASS: real CPU inference over actual aggregate kernel resource measurements, no actions executed.
+{"profile": "ungrouped", "context_bytes": 941, "reported_prompt_tokens": 326, "reported_completion_tokens": 39, "elapsed_ms": 22420, "validated_refs": 4}
+{"profile": "grouped", "context_bytes": 228, "reported_prompt_tokens": 207, "reported_completion_tokens": 52, "elapsed_ms": 27271, "validated_refs": 4}
+{"profile": "grouped", "context_bytes": 228, "reported_prompt_tokens": 207, "reported_completion_tokens": 52, "elapsed_ms": 19021, "validated_refs": 4}
+{"profile": "ungrouped", "context_bytes": 941, "reported_prompt_tokens": 326, "reported_completion_tokens": 39, "elapsed_ms": 22656, "validated_refs": 4}
+Actual application validated: {"format": "grouped_v1", "references": 10, "groups": 1, "input_bytes": 228, "ungrouped_bytes": 941} zero real operations: 0
+PASS: same live lab evidence and local model, both context profiles returned valid references. No claim of guaranteed latency improvement.
+PASS: native lab + actual CPU model + real watcher alert + durable audit and browser verified, no real operations.
+Actual local model response: {'evidence': [1, 2, 3, 4], 'observation': 'file_activity', 'recommendation': 'review_evidence'} elapsed ms: 51026
+PASS: model-enabled native launcher stopped its own lab and did not stop the separate local model.

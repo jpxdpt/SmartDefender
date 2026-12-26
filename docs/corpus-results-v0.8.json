@@ -1,0 +1,115 @@
+{
+  "mode": "synthetic_expected_signals_not_production_accuracy",
+  "cases": 9,
+  "expected_signal_cases": 2,
+  "alert_cases": 3,
+  "true_positive_cases": 2,
+  "false_positive_cases": 1,
+  "true_negative_cases": 6,
+  "false_negative_cases": 0,
+  "exact_match_cases": 8,
+  "results": [
+    {
+      "id": "normal-single",
+      "description": "Atividade sintética normal com sinal isolado",
+      "events": 2,
+      "expected_rules": [],
+      "observed_rules": [],
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "missing-context",
+      "description": "Vários sinais A sem B; regra não deve disparar",
+      "events": 3,
+      "expected_rules": [],
+      "observed_rules": [],
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "correlated",
+      "description": "Sinais sintéticos A e B no mesmo equipamento",
+      "events": 3,
+      "expected_rules": [
+        "SYNTHETIC-CORRELATION-DEMO"
+      ],
+      "observed_rules": [
+        "SYNTHETIC-CORRELATION-DEMO"
+      ],
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "separate-machines",
+      "description": "Sinais em equipamentos diferentes",
+      "events": 3,
+      "expected_rules": [],
+      "observed_rules": [],
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "expired-window",
+      "description": "Sinal complementar fora da janela",
+      "events": 3,
+      "expected_rules": [],
+      "observed_rules": [],
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "wrong-source",
+      "description": "Tipos coincidentes, mas origem não autorizada pela regra",
+      "events": 3,
+      "expected_rules": [],
+      "observed_rules": [],
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "file-burst",
+      "description": "Notificações benignas de ensaio representando uma atividade intensa que merece revisão",
+      "events": 6,
+      "expected_rules": [
+        "FILESYSTEM-BURST-DEMO"
+      ],
+      "observed_rules": [
+        "FILESYSTEM-BURST-DEMO"
+      ],
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "file-normal",
+      "description": "Alterações esparsas e normais",
+      "events": 6,
+      "expected_rules": [],
+      "observed_rules": [],
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "file-copy-benign",
+      "description": "Cópia legítima intensa pode disparar aviso; este caso demonstra uma lacuna contextual",
+      "events": 6,
+      "expected_rules": [],
+      "observed_rules": [
+        "FILESYSTEM-BURST-DEMO"
+      ],
+      "missing": [],
+      "unexpected": [
+        "FILESYSTEM-BURST-DEMO"
+      ],
+      "passed": false
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+=== Rust test/clippy/minimal Windows MSVC check/build, final version ===
+    Finished `test` profile [unoptimized] target(s) in 40.28s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized] target(s) in 12.59s
+    Finished `dev` profile [unoptimized] target(s) in 0.31s
+    Finished `dev` profile [unoptimized] target(s) in 0.30s
+=== Integration tests (v0.27 before bounded timeout extension) ===
+=== smoke_test.py ===
+PASS: replay → journal → restart → dedup → XML normalisation
+PASS: deterministic investigation demonstration, no execution
+PASS: loopback model and multi-step agent protocol, scoped evidence, invalid responses/tools rejected (mock only)
+PASS: dashboard API, 3 events / 1 alert, assets, CSP, host allowlist
+PASS: live filesystem notifications on isolated benign temporary fixtures, metadata only, no action
+PASS: real benign file events → authenticated loopback ingest → SQLite → dashboard; wrong token and endpoint rejected
+PASS: durable local queue, wrong token retains batch, idempotent retry acknowledged and removed
+PASS: multi-organisation collector, hashed scoped tokens, independent endpoint clocks, separate databases, dedup
+All smoke checks passed.
+=== mtls_test.py ===
+PASS: TLS 1.3, client certificate required, untrusted CA rejected, certificate/token mismatch rejected, endpoint binding, valid accredited ingest, durable mTLS queue retry/dedup.
+=== capture_queue_test.py ===
+PASS: live benign capture commits batches while running, retains queue offline, acknowledges on reconnect, detects file activity with no path/content exposure.
+=== queue_delivery_test.py ===
+PASS: append while ACK held; two concurrent senders acknowledge once locally; malformed ACK retains batch and stops.
+PASS: finite supervised loop backs off offline, reconnects to actual collector, drains concurrent append; 401 stops without deletion.
+=== resource_signal_test.py ===
+PASS: actual Linux kernel task-rate sample, persisted through live queue and collector, triggers typed lab rule; evidence contains measured rate, not synthetic replay.
+=== operators_test.py ===
+PASS: authenticated role enforcement, cross-organisation read/write rejection, correct actors in virtual audit, no legacy simulation bypass.
+PASS: browser consoles for viewer, analyst, approver, responder; separate organisations, logout clears data; mobile layout.
+=== capacity_browser_test.py ===
+PASS: synthetic boundary fixture actual DB counts drive 80% warning, 100% limit, read-only browser export and mobile layout; no retention deletion.
+=== operator_ai_policy_test.py ===
+PASS: mocked model policy, roles/tenant scope, request fields, single inference gate, unaffected overview, no plan change, audit commit failure denies result, history scoped, tampering rejected and unavailable model fails without fallback.
+=== browser_test.py ===
+PASS: browser desktop/mobile, incident counts, evidence investigation, approved virtual simulation and persisted approve/verify/rollback workflow (0 real operations).
+=== native_demo_test.py ===
+PASS: native executable-only launcher, actual browser, real heartbeat/metrics and benign file alert; no automatic AI.
+PASS: finite duration closes own components and removes temp directory.
+PASS: signal SIGINT closes only owned components and removes temporary directory.
+PASS: signal SIGTERM closes only owned components and removes temporary directory.
+PASS: real heartbeat, live automatic dashboard updates, genuine OS file notifications through queue and collector, actual rule alert and evidence. No synthetic replay.
+=== Real model native UI: previous 60s limit yielded HTTP 502 twice. Final bounded 120s result ===
+PASS: native lab + actual CPU model + real watcher alert + durable audit and browser verified, no real operations.
+Actual local model response: {'evidence': [1, 2, 3, 4], 'observation': 'file_activity', 'recommendation': 'review_evidence'} elapsed ms: 78335
+PASS: model-enabled native launcher stopped its own lab and did not stop the separate local model.
+=== Final version repeat: policy and real UI ===
+PASS: mocked model policy, roles/tenant scope, request fields, single inference gate, unaffected overview, no plan change, audit commit failure denies result, history scoped, tampering rejected and unavailable model fails without fallback.
+PASS: real heartbeat, live automatic dashboard updates, genuine OS file notifications through queue and collector, actual rule alert and evidence. No synthetic replay.

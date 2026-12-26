@@ -1,0 +1,72 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/build/defender-detector/2d732bc4bc55d09d/out/defender_detector-2d732bc4bc55d09d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/defender-detector/a623171488d25808/out/defender_detector-a623171488d25808)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/detector.rs (target/debug/build/defender-detector/1eb41ce7226416cd/out/detector-1eb41ce7226416cd)
+
+running 5 tests
+test benign_and_different_endpoints_do_not_trigger ... ok
+test rejects_invalid_rules ... ok
+test duplicates_do_not_count_and_out_of_order_is_rejected ... ok
+test cooldown_suppresses_repeated_alerts ... ok
+test replay_example_is_deterministic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hardening.rs (target/debug/build/defender-detector/cbd7a3f0a41da11b/out/hardening-cbd7a3f0a41da11b)
+
+running 12 tests
+test input_line_limit_is_enforced ... ok
+test conflicting_duplicate_is_rejected ... ok
+test capacity_rejection_does_not_advance_clock_or_drop_state ... ok
+test delayed_exact_duplicate_does_not_change_watermark ... ok
+test expired_states_and_dedup_are_reclaimed ... ok
+test inclusive_window_and_cooldown_boundary ... ok
+test source_and_multi_signal_rule ... ok
+test windows_defender_signal_requires_matching_provider ... ok
+test xml_rejects_bad_metadata_and_dtd ... ok
+test xml_normalizes_system_only ... ok
+test journal_rolls_back_malformed_batch_and_rejects_rule_changes ... ok
+test journal_deduplicates_between_restarts_and_recovers_window ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/investigator.rs (target/debug/build/defender-detector/d082029564635c35/out/investigator-d082029564635c35)
+
+running 4 tests
+test containment_never_executes ... ok
+test demo_is_explicitly_not_ai_and_no_actions_run ... ok
+test rejects_cross_endpoint_or_unknown_evidence ... ok
+test rejects_untyped_action_and_extra_fields ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests defender_detector
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking subtle v2.6.1
+    Checking defender-detector v0.2.0 ([copia-cloud]/defender)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.07s
+    Checking defender-detector v0.2.0 ([copia-cloud]/defender)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+PASS: replay → journal → restart → dedup → XML normalisation
+PASS: deterministic investigation demonstration, no execution
+PASS: loopback model protocol, scoped evidence, invalid response rejected (mock only)
+PASS: dashboard API, 3 events / 1 alert, assets, CSP, host allowlist
+PASS: live filesystem notifications on isolated benign temporary fixtures, metadata only, no action
+PASS: real benign file events → authenticated loopback ingest → SQLite → dashboard; wrong token and endpoint rejected
+All smoke checks passed.
