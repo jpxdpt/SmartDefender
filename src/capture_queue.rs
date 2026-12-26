@@ -181,7 +181,30 @@ pub fn capture_files(
     seconds: u64,
     queue_path: &Path,
 ) -> Result<QueueStatus, String> {
-    capture_files_inner(endpoint, directory, seconds, queue_path, false)
+    capture_files_profile(
+        endpoint,
+        directory,
+        seconds,
+        queue_path,
+        false,
+        crate::ingest::files::FileProfile::Legacy,
+    )
+}
+
+pub fn capture_files_context(
+    endpoint: &str,
+    directory: &Path,
+    seconds: u64,
+    queue_path: &Path,
+) -> Result<QueueStatus, String> {
+    capture_files_profile(
+        endpoint,
+        directory,
+        seconds,
+        queue_path,
+        false,
+        crate::ingest::files::FileProfile::Context,
+    )
 }
 
 /// Monitor a selected directory and emit a periodic agent heartbeat while the
@@ -192,14 +215,38 @@ pub fn monitor_files(
     seconds: u64,
     queue_path: &Path,
 ) -> Result<QueueStatus, String> {
-    capture_files_inner(endpoint, directory, seconds, queue_path, true)
+    capture_files_profile(
+        endpoint,
+        directory,
+        seconds,
+        queue_path,
+        true,
+        crate::ingest::files::FileProfile::Legacy,
+    )
 }
-fn capture_files_inner(
+
+pub fn monitor_files_context(
+    endpoint: &str,
+    directory: &Path,
+    seconds: u64,
+    queue_path: &Path,
+) -> Result<QueueStatus, String> {
+    capture_files_profile(
+        endpoint,
+        directory,
+        seconds,
+        queue_path,
+        true,
+        crate::ingest::files::FileProfile::Context,
+    )
+}
+fn capture_files_profile(
     endpoint: &str,
     directory: &Path,
     seconds: u64,
     queue_path: &Path,
     heartbeat: bool,
+    profile: crate::ingest::files::FileProfile,
 ) -> Result<QueueStatus, String> {
     let dir = directory.canonicalize().map_err(|e| e.to_string())?;
     let parent = queue_path
@@ -223,7 +270,7 @@ fn capture_files_inner(
     let mut last_beat: Option<Instant> = None;
     let mut sequence = 0u64;
     let mut sampler = crate::health::SystemSampler::default();
-    let result = crate::ingest::files::watch_with_ticks(endpoint, directory, seconds, |event| {
+    let mut on_event = |event: Option<Event>| {
         batch.accept(event)?;
         if heartbeat && last_beat.is_none_or(|last| last.elapsed() >= Duration::from_secs(2)) {
             sequence += 1;
@@ -240,7 +287,14 @@ fn capture_files_inner(
             last_beat = Some(Instant::now());
         }
         Ok(())
-    });
+    };
+    let result = crate::ingest::files::watch_profile_with_ticks(
+        endpoint,
+        directory,
+        seconds,
+        profile,
+        &mut on_event,
+    );
     batch.finish(result)
 }
 

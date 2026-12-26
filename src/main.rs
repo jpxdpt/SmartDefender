@@ -1,3 +1,4 @@
+use defender_detector::ingest::files::{FileProfile, watch_profile};
 #[cfg(feature = "journal")]
 use defender_detector::journal::Journal;
 use defender_detector::{
@@ -192,6 +193,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             serde_json::to_writer_pretty(&mut output,&defender_detector::investigator::local_model(&alert,&evidence,model,port.parse()?)?)?;writeln!(output)?;
         }
         #[cfg(feature = "transport")]
+        [cmd,endpoint,directory,seconds,queue] if cmd=="queue-monitor-files-context" => {
+            let status=defender_detector::capture_queue::monitor_files_context(endpoint,std::path::Path::new(directory),seconds.parse()?,std::path::Path::new(queue))?;
+            serde_json::to_writer(&mut output,&status)?;writeln!(output)?;
+        }
+        #[cfg(feature = "transport")]
+        [cmd,endpoint,directory,seconds,queue] if cmd=="queue-capture-files-context" => {
+            let status=defender_detector::capture_queue::capture_files_context(endpoint,std::path::Path::new(directory),seconds.parse()?,std::path::Path::new(queue))?;
+            serde_json::to_writer(&mut output,&status)?;writeln!(output)?;
+        }
+        #[cfg(feature = "transport")]
         [cmd,endpoint,directory,seconds,queue] if cmd=="queue-monitor-files" => {
             let status=defender_detector::capture_queue::monitor_files(endpoint,std::path::Path::new(directory),seconds.parse()?,std::path::Path::new(queue))?;
             serde_json::to_writer(&mut output,&status)?;writeln!(output)?;
@@ -211,15 +222,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             let status=defender_detector::capture_queue::capture_windows(endpoint,channel,seconds.parse()?,std::path::Path::new(queue))?;
             serde_json::to_writer(&mut output,&status)?;writeln!(output)?;
         }
-        [cmd,endpoint,directory,seconds] if cmd=="capture-files" => {
-            defender_detector::ingest::files::watch(endpoint,std::path::Path::new(directory),seconds.parse()?,|event| {
+        [cmd,endpoint,directory,seconds] if cmd=="capture-files" || cmd=="capture-files-context" => {
+            let profile = if cmd=="capture-files-context" { FileProfile::Context } else { FileProfile::Legacy };
+            watch_profile(endpoint,std::path::Path::new(directory),seconds.parse()?,profile,|event| {
                 serde_json::to_writer(&mut output,&event).map_err(|e|e.to_string())?;
                 writeln!(output).and_then(|_|output.flush()).map_err(|e|e.to_string())
             })?;
         }
-        [cmd,rules,endpoint,directory,seconds] if cmd=="watch-files" => {
+        [cmd,rules,endpoint,directory,seconds] if cmd=="watch-files" || cmd=="watch-files-context" => {
+            let profile = if cmd=="watch-files-context" { FileProfile::Context } else { FileProfile::Legacy };
             let mut detector=Detector::new(load_rules(rules)?)?;
-            defender_detector::ingest::files::watch(endpoint,std::path::Path::new(directory),seconds.parse()?,|event| {
+            watch_profile(endpoint,std::path::Path::new(directory),seconds.parse()?,profile,|event| {
                 for alert in detector.process(event)? {
                     serde_json::to_writer(&mut output,&alert).map_err(|e|e.to_string())?;
                     writeln!(output).map_err(|e|e.to_string())?;
@@ -247,7 +260,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             })?;
             eprintln!("métricas: {}",serde_json::to_string(&detector.metrics())?);
         }
-        _=>return Err("utilização: defender-detector --version | demo-lab <segundos> [modelo porta-modelo] | init-signed-policy <estado.db> <âmbito> <regras> <chave> | accept-signed-policy <estado.db> <âmbito> <regras> <chave> | verify-signed-policy <estado.db> <âmbito> <regras> <chave> | evaluate-corpus <regras> <corpus.json> | replay <regras.yaml> <eventos.jsonl> | replay-store <regras.yaml> <eventos.jsonl> <journal.db> | journal-capacity <journal.db> | alerts <journal.db> | normalize-xml <endpoint> <event.xml> | capture <endpoint> <canal> <segundos> (Windows) | watch <regras> <endpoint> <canal> <segundos> (Windows) | capture-files <endpoint> <pasta> <segundos> | watch-files <regras> <endpoint> <pasta> <segundos> | serve <journal.db> <porta> | serve-operators-lab <pasta-db> <operators.json> <porta> | serve-operators-ai-lab <pasta-db> <operators.json> <porta> <modelo> <porta-modelo> | serve-review-lab <journal.db> <porta> | queue-monitor-files <endpoint> <pasta> <segundos> <fila.db> | queue-capture-files <endpoint> <pasta> <segundos> <fila.db> | queue-capture <endpoint> <canal> <segundos> <fila.db> (Windows) | queue-capture-resume <endpoint> <canal> <segundos> <fila.db> (Windows) | queue-add <fila.db> <eventos.jsonl> | queue-status <fila.db> | queue-run-local <fila.db> <porta> <segundos> | queue-run-mtls-local <fila.db> <porta> <segundos> <ca> <cert> <key> | queue-send-local <fila.db> <porta> | queue-send-mtls-local <fila.db> <porta> <ca> <cert> <key> | serve-collector-mtls-lab <pasta-db> <enrolments.json> <regras> <porta> <server-cert> <server-key> <ca> | serve-collector-lab <pasta-db> <enrolments.json> <regras> <porta> | serve-lab <journal.db> <regras> <endpoint> <porta> | investigate-demo <journal.db> <alert_id> | investigate-local <journal.db> <alert_id> <modelo> <porta> | investigate-local-structured <journal.db> <alert_id> <modelo> <porta> | investigate-agent-local <journal.db> <alert_id> <modelo> <porta>".into()),
+        _=>return Err("utilização: defender-detector --version | demo-lab <segundos> [modelo porta-modelo] | init-signed-policy <estado.db> <âmbito> <regras> <chave> | accept-signed-policy <estado.db> <âmbito> <regras> <chave> | verify-signed-policy <estado.db> <âmbito> <regras> <chave> | evaluate-corpus <regras> <corpus.json> | replay <regras.yaml> <eventos.jsonl> | replay-store <regras.yaml> <eventos.jsonl> <journal.db> | journal-capacity <journal.db> | alerts <journal.db> | normalize-xml <endpoint> <event.xml> | capture <endpoint> <canal> <segundos> (Windows) | watch <regras> <endpoint> <canal> <segundos> (Windows) | capture-files[-context] <endpoint> <pasta> <segundos> | watch-files[-context] <regras> <endpoint> <pasta> <segundos> | serve <journal.db> <porta> | serve-operators-lab <pasta-db> <operators.json> <porta> | serve-operators-ai-lab <pasta-db> <operators.json> <porta> <modelo> <porta-modelo> | serve-review-lab <journal.db> <porta> | queue-monitor-files <endpoint> <pasta> <segundos> <fila.db> | queue-capture-files <endpoint> <pasta> <segundos> <fila.db> | queue-capture <endpoint> <canal> <segundos> <fila.db> (Windows) | queue-capture-resume <endpoint> <canal> <segundos> <fila.db> (Windows) | queue-add <fila.db> <eventos.jsonl> | queue-status <fila.db> | queue-run-local <fila.db> <porta> <segundos> | queue-run-mtls-local <fila.db> <porta> <segundos> <ca> <cert> <key> | queue-send-local <fila.db> <porta> | queue-send-mtls-local <fila.db> <porta> <ca> <cert> <key> | serve-collector-mtls-lab <pasta-db> <enrolments.json> <regras> <porta> <server-cert> <server-key> <ca> | serve-collector-lab <pasta-db> <enrolments.json> <regras> <porta> | serve-lab <journal.db> <regras> <endpoint> <porta> | investigate-demo <journal.db> <alert_id> | investigate-local <journal.db> <alert_id> <modelo> <porta> | investigate-local-structured <journal.db> <alert_id> <modelo> <porta> | investigate-agent-local <journal.db> <alert_id> <modelo> <porta>".into()),
     }
     output.flush()?;
     Ok(())

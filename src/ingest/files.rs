@@ -2,7 +2,7 @@
 //! No file content is opened, no path is stored in detector events, no file is changed.
 use crate::Event;
 use chrono::Utc;
-use notify::{EventKind, RecursiveMode, Watcher};
+use notify::{EventKind, RecursiveMode, Watcher, event::ModifyKind};
 use std::{
     path::Path,
     sync::{
@@ -13,16 +13,50 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub fn watch<F>(
+pub fn watch<F>(endpoint: &str, directory: &Path, seconds: u64, on_event: F) -> Result<(), String>
+where
+    F: FnMut(Event) -> Result<(), String>,
+{
+    watch_profile(endpoint, directory, seconds, FileProfile::Legacy, on_event)
+}
+
+#[derive(Clone, Copy)]
+pub enum FileProfile {
+    Legacy,
+    Context,
+}
+
+impl FileProfile {
+    fn event_type(self, kind: EventKind) -> Option<&'static str> {
+        let category = match kind {
+            EventKind::Create(_) => "filesystem.created",
+            EventKind::Modify(ModifyKind::Data(_)) => "filesystem.modified",
+            // ReadDirectoryChangesW reports modification without a data/metadata subtype.
+            EventKind::Modify(ModifyKind::Any) if matches!(self, Self::Context) => {
+                "filesystem.modified"
+            }
+            EventKind::Modify(ModifyKind::Name(_)) => "filesystem.renamed",
+            EventKind::Remove(_) => "filesystem.removed",
+            _ => return None,
+        };
+        Some(match self {
+            Self::Legacy => "filesystem.change",
+            Self::Context => category,
+        })
+    }
+}
+
+pub fn watch_profile<F>(
     endpoint: &str,
     directory: &Path,
     seconds: u64,
+    profile: FileProfile,
     mut on_event: F,
 ) -> Result<(), String>
 where
     F: FnMut(Event) -> Result<(), String>,
 {
-    watch_with_ticks(endpoint, directory, seconds, |event| {
+    watch_ticks(endpoint, directory, seconds, profile, |event| {
         if let Some(event) = event {
             on_event(event)?;
         }
@@ -36,6 +70,32 @@ pub fn watch_with_ticks<F>(
     endpoint: &str,
     directory: &Path,
     seconds: u64,
+    on_event: F,
+) -> Result<(), String>
+where
+    F: FnMut(Option<Event>) -> Result<(), String>,
+{
+    watch_ticks(endpoint, directory, seconds, FileProfile::Legacy, on_event)
+}
+
+pub fn watch_profile_with_ticks<F>(
+    endpoint: &str,
+    directory: &Path,
+    seconds: u64,
+    profile: FileProfile,
+    on_event: F,
+) -> Result<(), String>
+where
+    F: FnMut(Option<Event>) -> Result<(), String>,
+{
+    watch_ticks(endpoint, directory, seconds, profile, on_event)
+}
+
+fn watch_ticks<F>(
+    endpoint: &str,
+    directory: &Path,
+    seconds: u64,
+    profile: FileProfile,
     mut on_event: F,
 ) -> Result<(), String>
 where
@@ -54,7 +114,7 @@ where
     if !meta.is_dir() || meta.file_type().is_symlink() {
         return Err("seleciona uma pasta real, não um atalho simbólico".into());
     }
-    let (tx, rx) = mpsc::sync_channel::<Result<(), String>>(1024);
+    let (tx, rx) = mpsc::sync_channel::<Result<&'static str, String>>(1024);
     let lost = Arc::new(AtomicBool::new(false));
     let overflow = Arc::clone(&lost);
     let mut watcher = notify::recommended_watcher(move |result: notify::Result<notify::Event>| {
@@ -63,19 +123,7 @@ where
             Ok(e) if e.need_rescan() => Some(Err(
                 "sistema de ficheiros indica perda de eventos".to_owned()
             )),
-            Ok(e)
-                if matches!(
-                    e.kind,
-                    EventKind::Create(_)
-                        | EventKind::Modify(
-                            notify::event::ModifyKind::Data(_) | notify::event::ModifyKind::Name(_)
-                        )
-                        | EventKind::Remove(_)
-                ) =>
-            {
-                Some(Ok(()))
-            }
-            _ => None,
+            Ok(e) => profile.event_type(e.kind).map(Ok),
         };
         if let Some(record) = signal
             && tx.try_send(record).is_err()
@@ -102,7 +150,7 @@ where
                 .saturating_duration_since(Instant::now())
                 .min(Duration::from_millis(250)),
         ) {
-            Ok(Ok(())) => {
+            Ok(Ok(event_type)) => {
                 seq += 1;
                 let event = Event {
                     schema_version: 1,
@@ -110,7 +158,7 @@ where
                     endpoint_id: endpoint.to_owned(),
                     source: "filesystem.notify".into(),
                     timestamp_utc: Utc::now(),
-                    event_type: "filesystem.change".into(),
+                    event_type: event_type.into(),
                     health: None,
                 };
                 on_event(Some(event))?;
@@ -126,4 +174,41 @@ where
         return Err("fila de recolha cheia; podem ter sido perdidos eventos".into());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use notify::event::{CreateKind, DataChange, MetadataKind, RemoveKind, RenameMode};
+
+    #[test]
+    fn contextual_categories_preserve_legacy_filtering_and_handle_windows_modify() {
+        let cases = [
+            (EventKind::Create(CreateKind::Any), "filesystem.created"),
+            (
+                EventKind::Modify(ModifyKind::Data(DataChange::Any)),
+                "filesystem.modified",
+            ),
+            (
+                EventKind::Modify(ModifyKind::Name(RenameMode::Any)),
+                "filesystem.renamed",
+            ),
+            (EventKind::Remove(RemoveKind::Any), "filesystem.removed"),
+        ];
+        for (kind, category) in cases {
+            assert_eq!(FileProfile::Context.event_type(kind), Some(category));
+            assert_eq!(
+                FileProfile::Legacy.event_type(kind),
+                Some("filesystem.change")
+            );
+        }
+        let unspecified = EventKind::Modify(ModifyKind::Any);
+        assert_eq!(FileProfile::Legacy.event_type(unspecified), None);
+        assert_eq!(
+            FileProfile::Context.event_type(unspecified),
+            Some("filesystem.modified")
+        );
+        let metadata = EventKind::Modify(ModifyKind::Metadata(MetadataKind::Any));
+        assert_eq!(FileProfile::Context.event_type(metadata), None);
+    }
 }

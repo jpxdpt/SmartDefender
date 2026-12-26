@@ -1,5 +1,9 @@
 # Defender 0.28 — protótipo de ciberdefesa
 
+**Trabalho de validação em curso:** consultar [relatório Windows e deteção](docs/validacao-deteccao-windows.md), [protocolo VM](docs/windows-vm-validation.md) e [evidências e privacidade](docs/evidencias-privacidade-piloto.md). O perfil contextual de ficheiros é experimental, opt-in e ainda não validado nativamente; as limitações da v0.28 mantêm-se.
+
+Os comandos opt-in `queue-capture-files-context <endpoint> <pasta> <segundos> <fila.db>` e `queue-monitor-files-context <endpoint> <pasta> <segundos> <fila.db>` usam a fila existente e enviam-se pelos comandos de transporte habituais. Para laboratório, iniciar o collector com `examples/files-context-rules.yaml` e journal novo; não misturar regras incompatíveis no mesmo journal. O perfil é um sinal de triagem, **não deteção de ransomware**, e não substitui os comandos legacy.
+
 Incremento construído sobre a versão 0.1 do detector, em modo de observação. O objetivo é transformar telemetria em alertas e preparar a investigação assistida, sem modificar os equipamentos protegidos.
 
 **Não é um EDR de produção.** A receção de eventos Windows foi implementada e verificada por compilação cruzada, mas ainda precisa de validação numa VM Windows. Os testes de execução usam telemetria agregada real de laboratório Linux, alterações benignas em ficheiros temporários e fixtures sintéticos identificados; não incluem malware nem acesso ao computador pessoal. Não existe executor de contenção, instalação de serviço, acesso administrativo livre ou proteção garantida contra ransomware.

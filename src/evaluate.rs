@@ -92,12 +92,12 @@ pub fn evaluate(rules: Vec<Rule>, corpus: Corpus) -> Result<Report, String> {
         report.expected_signal_cases += usize::from(!expected.is_empty());
         report.alert_cases += usize::from(!observed.is_empty());
         report.exact_match_cases += usize::from(passed);
-        match (expected.is_empty(), observed.is_empty()) {
-            (false, false) => report.true_positive_cases += 1,
-            (true, false) => report.false_positive_cases += 1,
-            (true, true) => report.true_negative_cases += 1,
-            (false, true) => report.false_negative_cases += 1,
-        }
+        // A wrong rule must not count as a successful detection. A case may
+        // simultaneously have a matched signal, missing signals and extras.
+        report.true_positive_cases += usize::from(!expected.is_disjoint(&observed));
+        report.false_positive_cases += usize::from(!unexpected.is_empty());
+        report.true_negative_cases += usize::from(expected.is_empty() && observed.is_empty());
+        report.false_negative_cases += usize::from(!missing.is_empty());
         report.results.push(CaseResult {
             id: case.id,
             description: case.description,

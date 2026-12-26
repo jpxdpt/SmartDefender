@@ -1,0 +1,11 @@
+# Perfil opt-in de laboratório. Notificações não identificam ficheiros nem intenção.
+- id: FILESYSTEM-MIXED-CHANGES
+  version: "1.0"
+  severity: medium
+  summary: "Mistura rápida de modificações, renomeações e remoções em pasta observada; rever contexto"
+  source: filesystem.notify
+  event_type: filesystem.modified
+  required_event_types: [filesystem.renamed, filesystem.removed]
+  threshold: 5
+  window_seconds: 10
+  cooldown_seconds: 30

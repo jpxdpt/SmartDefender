@@ -20,6 +20,7 @@ fn e(id: &str, endpoint: &str, seconds: i64, kind: &str) -> Event {
         health: None,
     }
 }
+#[cfg(feature = "journal")]
 fn line(e: &Event) -> String {
     format!("{}\n", serde_json::to_string(e).unwrap())
 }

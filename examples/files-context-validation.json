@@ -1,0 +1,664 @@
+{
+    "schema_version":  1,
+    "cases":  [
+                  {
+                      "id":  "copy-positive",
+                      "description":  "CÃƒÆ’Ã‚Â³pia sintÃƒÆ’Ã‚Â©tica mista no endpoint; sinal esperado",
+                      "expected_rules":  [
+                                             "FILESYSTEM-MIXED-CHANGES"
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:00Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:01Z",
+                                         "event_type":  "filesystem.renamed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:02Z",
+                                         "event_type":  "filesystem.removed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:03Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:04Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e5",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:05Z",
+                                         "event_type":  "filesystem.modified"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "install-mixed-positive",
+                      "description":  "InstalaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o autorizada mista; sinal esperado apesar de legÃƒÆ’Ã‚Â­tima",
+                      "expected_rules":  [
+                                             "FILESYSTEM-MIXED-CHANGES"
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:00Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:01Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:02Z",
+                                         "event_type":  "filesystem.renamed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:03Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:04Z",
+                                         "event_type":  "filesystem.removed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e5",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:05Z",
+                                         "event_type":  "filesystem.modified"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "install-no-mix-negative",
+                      "description":  "InstalaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o autorizada sem rename/remoÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o",
+                      "expected_rules":  [
+
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:00Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:01Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:02Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:03Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:04Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e5",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:05Z",
+                                         "event_type":  "filesystem.modified"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "normal-negative",
+                      "description":  "Atividade de trabalho abaixo do limiar na janela",
+                      "expected_rules":  [
+
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:00Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:03Z",
+                                         "event_type":  "filesystem.renamed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:06Z",
+                                         "event_type":  "filesystem.removed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:09Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:12Z",
+                                         "event_type":  "filesystem.modified"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "expired-negative",
+                      "description":  "Mistura distribuÃƒÆ’Ã‚Â­da para exceder janela de 10 s",
+                      "expected_rules":  [
+
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:00Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:04Z",
+                                         "event_type":  "filesystem.renamed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:08Z",
+                                         "event_type":  "filesystem.removed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:12Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:16Z",
+                                         "event_type":  "filesystem.modified"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "endpoints-separated-negative",
+                      "description":  "Eventos repartidos entre endpoints fictÃƒÆ’Ã‚Â­cios; sem combinaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o no mesmo endpoint",
+                      "expected_rules":  [
+
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:00Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:01Z",
+                                         "event_type":  "filesystem.renamed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-B",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:02Z",
+                                         "event_type":  "filesystem.removed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-B",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:03Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-B",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:04Z",
+                                         "event_type":  "filesystem.modified"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "benign-mixed-known-fp",
+                      "description":  "CÃƒÆ’Ã‚Â³pia/organizaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o legÃƒÆ’Ã‚Â­tima mista indistinguÃƒÆ’Ã‚Â­vel por contexto; FP intencionalmente rotulado",
+                      "expected_rules":  [
+
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:00Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:01Z",
+                                         "event_type":  "filesystem.renamed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:02Z",
+                                         "event_type":  "filesystem.removed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:03Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:04Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e5",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:05Z",
+                                         "event_type":  "filesystem.created"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "create-does-not-match",
+                      "description":  "CriaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o nÃƒÆ’Ã‚Â£o corresponde ao evento primÃƒÆ’Ã‚Â¡rio",
+                      "expected_rules":  [
+
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:00Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:01Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:02Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:03Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:04Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e5",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:05Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e6",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:06Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e7",
+                                         "endpoint_id":  "LAB-A",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T12:00:07Z",
+                                         "event_type":  "filesystem.created"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "benign-copy-project-positive",
+                      "description":  "Known false positive: authorized synthetic project copy and organization; experimental triage rule may flag benign activity.",
+                      "expected_rules":  [
+
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:00Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:01Z",
+                                         "event_type":  "filesystem.renamed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:02Z",
+                                         "event_type":  "filesystem.removed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:03Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:04Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e5",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:05Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e6",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:06Z",
+                                         "event_type":  "filesystem.modified"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "benign-scheduled-task-positive",
+                      "description":  "Known false positive: fictional authorized archive/rotation task; experimental triage rule may flag benign activity.",
+                      "expected_rules":  [
+
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:00Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:01Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:02Z",
+                                         "event_type":  "filesystem.renamed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:03Z",
+                                         "event_type":  "filesystem.removed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:04Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e5",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:05Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e6",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:06Z",
+                                         "event_type":  "filesystem.modified"
+                                     }
+                                 ]
+                  },
+                  {
+                      "id":  "benign-authorized-install-positive",
+                      "description":  "Known false positive: fictional authorized installation with file replacement; experimental triage rule may flag benign activity.",
+                      "expected_rules":  [
+
+                                         ],
+                      "events":  [
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e0",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:00Z",
+                                         "event_type":  "filesystem.created"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e1",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:01Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e2",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:02Z",
+                                         "event_type":  "filesystem.renamed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e3",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:03Z",
+                                         "event_type":  "filesystem.removed"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e4",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:04Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e5",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:05Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e6",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:06Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e7",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:07Z",
+                                         "event_type":  "filesystem.modified"
+                                     },
+                                     {
+                                         "schema_version":  1,
+                                         "event_id":  "e8",
+                                         "endpoint_id":  "LAB-SYNTHETIC",
+                                         "source":  "filesystem.notify",
+                                         "timestamp_utc":  "2026-12-24T13:00:08Z",
+                                         "event_type":  "filesystem.modified"
+                                     }
+                                 ]
+                  }
+              ]
+}

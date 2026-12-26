@@ -1,3 +1,4 @@
+#[cfg(feature = "journal")]
 use chrono::{Duration, Utc};
 use defender_detector::{Event, health::HealthMetrics};
 #[test]
