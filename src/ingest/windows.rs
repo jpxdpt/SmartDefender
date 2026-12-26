@@ -1,6 +1,6 @@
 //! Read-only, time-bounded native Windows Event Log subscription.
 //! No service installation, policy modification, blocking, or privileged commands.
-use super::{MAX_XML_BYTES, MAX_BOOKMARK_BYTES, bookmark_record, normalize_windows_xml_in_channel};
+use super::{MAX_BOOKMARK_BYTES, MAX_XML_BYTES, bookmark_record, normalize_windows_xml_in_channel};
 use crate::Event;
 use std::{
     io,
@@ -14,8 +14,10 @@ use windows_sys::Win32::{
     },
     System::{
         EventLog::{
-            EVT_HANDLE, EvtClose, EvtNext, EvtRender, EvtRenderEventXml, EvtSubscribe,
-            EvtSubscribeStrict, EvtSubscribeToFutureEvents, EvtSubscribeStartAtOldestRecord, EvtSubscribeStartAfterBookmark, EvtCreateBookmark, EvtUpdateBookmark, EvtRenderBookmark,
+            EVT_HANDLE, EvtClose, EvtCreateBookmark, EvtNext, EvtRender, EvtRenderBookmark,
+            EvtRenderEventXml, EvtSubscribe, EvtSubscribeStartAfterBookmark,
+            EvtSubscribeStartAtOldestRecord, EvtSubscribeStrict, EvtSubscribeToFutureEvents,
+            EvtUpdateBookmark,
         },
         Threading::{CreateEventW, ResetEvent, WaitForSingleObject},
     },
@@ -129,22 +131,41 @@ where
 /// New, explicitly resumable mode: a new queue reads the oldest retained
 /// records; a persisted bookmark resumes strictly after the committed record.
 pub fn subscribe_resumable<F>(
-    endpoint: &str, channel: &str, seconds: u64, previous: Option<&str>, mut on_event: F,
+    endpoint: &str,
+    channel: &str,
+    seconds: u64,
+    previous: Option<&str>,
+    mut on_event: F,
 ) -> Result<(), String>
-where F: FnMut(Option<(Event, String)>) -> Result<(), String> {
-    subscribe_inner(endpoint, channel, seconds, Start::Resume(previous), |event| {
-        match event {
+where
+    F: FnMut(Option<(Event, String)>) -> Result<(), String>,
+{
+    subscribe_inner(
+        endpoint,
+        channel,
+        seconds,
+        Start::Resume(previous),
+        |event| match event {
             Some((event, Some(xml))) => on_event(Some((event, xml))),
             Some(_) => Err("evento sem bookmark".into()),
             None => on_event(None),
-        }
-    })
+        },
+    )
 }
-enum Start<'a> { Future, Resume(Option<&'a str>) }
+enum Start<'a> {
+    Future,
+    Resume(Option<&'a str>),
+}
 fn subscribe_inner<F>(
-    endpoint: &str, channel: &str, seconds: u64, start: Start<'_>, mut on_event: F,
+    endpoint: &str,
+    channel: &str,
+    seconds: u64,
+    start: Start<'_>,
+    mut on_event: F,
 ) -> Result<(), String>
-where F: FnMut(Option<(Event, Option<String>)>) -> Result<(), String> {
+where
+    F: FnMut(Option<(Event, Option<String>)>) -> Result<(), String>,
+{
     if !(1..=3600).contains(&seconds) {
         return Err("duração de 1 a 3600 segundos".into());
     }
@@ -164,11 +185,21 @@ where F: FnMut(Option<(Event, Option<String>)>) -> Result<(), String> {
     let (origin, bookmark) = match start {
         Start::Future => (EvtSubscribeToFutureEvents, None),
         Start::Resume(previous) => {
-            if let Some(xml) = previous { bookmark_record(xml, channel)?; }
+            if let Some(xml) = previous {
+                bookmark_record(xml, channel)?;
+            }
             let wide_xml = previous.map(wide).transpose()?;
-            let handle = LogHandle(unsafe { EvtCreateBookmark(wide_xml.as_ref().map_or(null(), |xml| xml.as_ptr())) });
-            if handle.0 == 0 { return Err(winerr("EvtCreateBookmark")); }
-            let origin = if previous.is_some() { EvtSubscribeStartAfterBookmark } else { EvtSubscribeStartAtOldestRecord };
+            let handle = LogHandle(unsafe {
+                EvtCreateBookmark(wide_xml.as_ref().map_or(null(), |xml| xml.as_ptr()))
+            });
+            if handle.0 == 0 {
+                return Err(winerr("EvtCreateBookmark"));
+            }
+            let origin = if previous.is_some() {
+                EvtSubscribeStartAfterBookmark
+            } else {
+                EvtSubscribeStartAtOldestRecord
+            };
             (origin, Some(handle))
         }
     };
@@ -178,7 +209,11 @@ where F: FnMut(Option<(Event, Option<String>)>) -> Result<(), String> {
             signal.0,
             channel_wide.as_ptr(),
             query.as_ptr(),
-            if origin == EvtSubscribeStartAfterBookmark { bookmark.as_ref().map_or(0, |b| b.0) } else { 0 },
+            if origin == EvtSubscribeStartAfterBookmark {
+                bookmark.as_ref().map_or(0, |b| b.0)
+            } else {
+                0
+            },
             null(),
             None,
             origin | EvtSubscribeStrict,
@@ -194,7 +229,10 @@ where F: FnMut(Option<(Event, Option<String>)>) -> Result<(), String> {
             .as_millis()
             .min(250) as u32;
         match unsafe { WaitForSingleObject(signal.0, millis) } {
-            WAIT_TIMEOUT => { on_event(None)?; continue; },
+            WAIT_TIMEOUT => {
+                on_event(None)?;
+                continue;
+            }
             WAIT_OBJECT_0 => {}
             _ => return Err(winerr("WaitForSingleObject")),
         }
@@ -220,9 +258,13 @@ where F: FnMut(Option<(Event, Option<String>)>) -> Result<(), String> {
             let xml = render(&record, EvtRenderEventXml, MAX_XML_BYTES)?;
             let event = normalize_windows_xml_in_channel(&xml, endpoint, channel)?;
             let cursor = if let Some(bookmark) = &bookmark {
-                if unsafe { EvtUpdateBookmark(bookmark.0, record.0) } == 0 { return Err(winerr("EvtUpdateBookmark")); }
+                if unsafe { EvtUpdateBookmark(bookmark.0, record.0) } == 0 {
+                    return Err(winerr("EvtUpdateBookmark"));
+                }
                 Some(render(bookmark, EvtRenderBookmark, MAX_BOOKMARK_BYTES)?)
-            } else { None };
+            } else {
+                None
+            };
             on_event(Some((event, cursor)))?;
         }
     }

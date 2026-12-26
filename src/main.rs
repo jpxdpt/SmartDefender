@@ -13,7 +13,10 @@ use std::{
     process::ExitCode,
 };
 
-fn bounded_file(path: impl AsRef<std::path::Path>, maximum: usize) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+fn bounded_file(
+    path: impl AsRef<std::path::Path>,
+    maximum: usize,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     let mut bytes = Vec::new();
     File::open(path)?
         .take(maximum as u64 + 1)
@@ -25,20 +28,34 @@ fn bounded_file(path: impl AsRef<std::path::Path>, maximum: usize) -> Result<Vec
 }
 fn load_rules(path: &str) -> Result<Vec<Rule>, Box<dyn std::error::Error>> {
     let bytes = bounded_file(path, MAX_RULE_BYTES)?;
-    let state=env::var_os("DEFENDER_POLICY_STATE");
-    let scope=env::var_os("DEFENDER_POLICY_SCOPE");
-    if state.is_some()||scope.is_some(){
-        #[cfg(not(feature="journal"))]
+    let state = env::var_os("DEFENDER_POLICY_STATE");
+    let scope = env::var_os("DEFENDER_POLICY_SCOPE");
+    if state.is_some() || scope.is_some() {
+        #[cfg(not(feature = "journal"))]
         return Err("política versionada requer a feature journal".into());
-        #[cfg(feature="journal")]
+        #[cfg(feature = "journal")]
         {
-            let state=state.ok_or("define DEFENDER_POLICY_STATE")?;
-            let scope=scope.ok_or("define DEFENDER_POLICY_SCOPE")?.into_string().map_err(|_|"âmbito inválido")?;
-            let key=env::var_os("DEFENDER_RULE_VERIFY_KEY").ok_or("define DEFENDER_RULE_VERIFY_KEY")?;
-            let key=bounded_file(std::path::PathBuf::from(key),256)?;
-            let manifest=bounded_file(format!("{path}.policy.json"),defender_detector::signed_policy::MAX_MANIFEST_BYTES)?;
-            let sig=bounded_file(format!("{path}.policy.json.sig"),256)?;
-            let rules=defender_detector::signed_policy::load_accepted(Path::new(&state),&bytes,&manifest,&sig,&key,&scope)?;
+            let state = state.ok_or("define DEFENDER_POLICY_STATE")?;
+            let scope = scope
+                .ok_or("define DEFENDER_POLICY_SCOPE")?
+                .into_string()
+                .map_err(|_| "âmbito inválido")?;
+            let key =
+                env::var_os("DEFENDER_RULE_VERIFY_KEY").ok_or("define DEFENDER_RULE_VERIFY_KEY")?;
+            let key = bounded_file(std::path::PathBuf::from(key), 256)?;
+            let manifest = bounded_file(
+                format!("{path}.policy.json"),
+                defender_detector::signed_policy::MAX_MANIFEST_BYTES,
+            )?;
+            let sig = bounded_file(format!("{path}.policy.json.sig"), 256)?;
+            let rules = defender_detector::signed_policy::load_accepted(
+                Path::new(&state),
+                &bytes,
+                &manifest,
+                &sig,
+                &key,
+                &scope,
+            )?;
             eprintln!("Regras: política versionada aceite e assinatura Ed25519 verificada.");
             return Ok(rules);
         }
@@ -46,7 +63,11 @@ fn load_rules(path: &str) -> Result<Vec<Rule>, Box<dyn std::error::Error>> {
     if let Some(key_path) = env::var_os("DEFENDER_RULE_VERIFY_KEY") {
         let public_key_hex = bounded_file(std::path::PathBuf::from(key_path), 256)?;
         let signature_hex = bounded_file(format!("{path}.sig"), 256)?;
-        defender_detector::signed_rules::verify_rule_bytes(&bytes, &public_key_hex, &signature_hex)?;
+        defender_detector::signed_rules::verify_rule_bytes(
+            &bytes,
+            &public_key_hex,
+            &signature_hex,
+        )?;
         eprintln!("Regras: assinatura Ed25519 verificada.");
     }
     Ok(serde_yaml::from_slice(&bytes)?)

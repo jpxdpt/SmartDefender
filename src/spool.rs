@@ -5,7 +5,11 @@ use crate::Event;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{io::Read, path::Path, time::{Duration, Instant}};
+use std::{
+    io::Read,
+    path::Path,
+    time::{Duration, Instant},
+};
 const MAX_BATCH_BYTES: usize = 64 * 1024;
 const MAX_BATCH_EVENTS: usize = 256;
 const MAX_QUEUED_BYTES: i64 = 16 * 1024 * 1024;
@@ -16,10 +20,10 @@ pub struct QueueStatus {
     pub events: i64,
     pub bytes: i64,
     pub endpoint: Option<String>,
-    pub capacity:crate::capacity::QueueCapacity,
-    #[serde(skip_serializing_if="Option::is_none")]
+    pub capacity: crate::capacity::QueueCapacity,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub windows_channel: Option<String>,
-    #[serde(skip_serializing_if="Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub bookmark_record_id: Option<u64>,
 }
 #[derive(Deserialize)]
@@ -43,7 +47,9 @@ enum DeliveryError {
 }
 impl std::fmt::Display for DeliveryError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self { Self::Retryable(message) | Self::Fatal(message) => f.write_str(message) }
+        match self {
+            Self::Retryable(message) | Self::Fatal(message) => f.write_str(message),
+        }
     }
 }
 impl std::error::Error for DeliveryError {}
@@ -69,7 +75,7 @@ impl Spool {
         Ok(Self { conn })
     }
     pub fn status(&self) -> Result<QueueStatus, Box<dyn std::error::Error>> {
-        let tx=self.conn.unchecked_transaction()?;
+        let tx = self.conn.unchecked_transaction()?;
         let (batches, events, bytes) = tx.query_row(
             "SELECT count(*),coalesce(sum(records),0),coalesce(sum(bytes),0) FROM spool_batches",
             [],
@@ -82,8 +88,20 @@ impl Spool {
                 |r| r.get(0),
             )
             .optional()?;
-        let windows_channel: Option<String> = tx.query_row("SELECT value FROM spool_meta WHERE key='windows_channel'", [], |r| r.get(0)).optional()?;
-        let bookmark: Option<String> = tx.query_row("SELECT value FROM spool_meta WHERE key='windows_bookmark'", [], |r| r.get(0)).optional()?;
+        let windows_channel: Option<String> = tx
+            .query_row(
+                "SELECT value FROM spool_meta WHERE key='windows_channel'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let bookmark: Option<String> = tx
+            .query_row(
+                "SELECT value FROM spool_meta WHERE key='windows_bookmark'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
         let bookmark_record_id = match (&windows_channel, &bookmark) {
             (Some(channel), Some(xml)) => Some(crate::ingest::bookmark_record(xml, channel)?),
             (None, Some(_)) => return Err("bookmark sem canal".into()),
@@ -94,37 +112,85 @@ impl Spool {
             events,
             bytes,
             endpoint,
-            capacity:crate::capacity::QueueCapacity{batches:crate::capacity::Usage::new(batches,MAX_QUEUED_BATCHES)?,payload_bytes:crate::capacity::Usage::new(bytes,MAX_QUEUED_BYTES)?,policy:"reject_new_batches_at_limit_acknowledgement_required"},
+            capacity: crate::capacity::QueueCapacity {
+                batches: crate::capacity::Usage::new(batches, MAX_QUEUED_BATCHES)?,
+                payload_bytes: crate::capacity::Usage::new(bytes, MAX_QUEUED_BYTES)?,
+                policy: "reject_new_batches_at_limit_acknowledgement_required",
+            },
             windows_channel,
             bookmark_record_id,
         })
     }
     /// Claim a fresh queue for one endpoint and Windows channel, or reopen
     /// that same scope. Existing generic queues are deliberately not adopted.
-    pub fn begin_windows_capture(&mut self, endpoint: &str, channel: &str) -> Result<Option<String>, Box<dyn std::error::Error>> {
-        if [endpoint, channel].iter().any(|s| s.trim().is_empty() || s.len() > 256 || s.chars().any(|c| c.is_control()))
-            || channel.contains(':') {
+    pub fn begin_windows_capture(
+        &mut self,
+        endpoint: &str,
+        channel: &str,
+    ) -> Result<Option<String>, Box<dyn std::error::Error>> {
+        if [endpoint, channel]
+            .iter()
+            .any(|s| s.trim().is_empty() || s.len() > 256 || s.chars().any(|c| c.is_control()))
+            || channel.contains(':')
+        {
             return Err("endpoint/canal inválido".into());
         }
-        let tx = self.conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-        let known: Option<String> = tx.query_row("SELECT value FROM spool_meta WHERE key='endpoint'", [], |r| r.get(0)).optional()?;
-        let scope: Option<String> = tx.query_row("SELECT value FROM spool_meta WHERE key='windows_channel'", [], |r| r.get(0)).optional()?;
-        let bookmark: Option<String> = tx.query_row("SELECT value FROM spool_meta WHERE key='windows_bookmark'", [], |r| r.get(0)).optional()?;
+        let tx = self
+            .conn
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let known: Option<String> = tx
+            .query_row(
+                "SELECT value FROM spool_meta WHERE key='endpoint'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let scope: Option<String> = tx
+            .query_row(
+                "SELECT value FROM spool_meta WHERE key='windows_channel'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let bookmark: Option<String> = tx
+            .query_row(
+                "SELECT value FROM spool_meta WHERE key='windows_bookmark'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
         match (known, scope) {
             (None, None) if bookmark.is_none() => {
-                let count: i64 = tx.query_row("SELECT (SELECT count(*) FROM spool_batches)+(SELECT count(*) FROM spool_meta)", [], |r| r.get(0))?;
-                if count != 0 { return Err("fila não está vazia".into()); }
-                tx.execute("INSERT INTO spool_meta VALUES ('endpoint',?1),('windows_channel',?2)", params![endpoint, channel])?;
+                let count: i64 = tx.query_row(
+                    "SELECT (SELECT count(*) FROM spool_batches)+(SELECT count(*) FROM spool_meta)",
+                    [],
+                    |r| r.get(0),
+                )?;
+                if count != 0 {
+                    return Err("fila não está vazia".into());
+                }
+                tx.execute(
+                    "INSERT INTO spool_meta VALUES ('endpoint',?1),('windows_channel',?2)",
+                    params![endpoint, channel],
+                )?;
             }
             (Some(e), Some(c)) if e == endpoint && c.eq_ignore_ascii_case(channel) => {}
             _ => return Err("fila pertence a outra captura; usar fila dedicada".into()),
         }
-        let last: Option<String> = tx.query_row("SELECT value FROM spool_meta WHERE key='last_timestamp'", [], |r| r.get(0)).optional()?;
+        let last: Option<String> = tx
+            .query_row(
+                "SELECT value FROM spool_meta WHERE key='last_timestamp'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
         let batches: i64 = tx.query_row("SELECT count(*) FROM spool_batches", [], |r| r.get(0))?;
         if bookmark.is_some() != last.is_some() || (bookmark.is_none() && batches != 0) {
             return Err("continuidade inconsistente: bookmark e fila não correspondem".into());
         }
-        if let Some(xml) = &bookmark { crate::ingest::bookmark_record(xml, channel)?; }
+        if let Some(xml) = &bookmark {
+            crate::ingest::bookmark_record(xml, channel)?;
+        }
         tx.commit()?;
         Ok(bookmark)
     }
@@ -135,10 +201,20 @@ impl Spool {
 
     /// The batch and bookmark become durable together. A stale producer's CAS
     /// or any failed insert aborts both; delivery never mutates the bookmark.
-    pub fn enqueue_windows<R: Read>(&mut self, input: R, channel: &str, expected: Option<&str>, next: &str) -> Result<bool, Box<dyn std::error::Error>> {
+    pub fn enqueue_windows<R: Read>(
+        &mut self,
+        input: R,
+        channel: &str,
+        expected: Option<&str>,
+        next: &str,
+    ) -> Result<bool, Box<dyn std::error::Error>> {
         self.enqueue_inner(input, Some((channel, expected, next)))
     }
-    fn enqueue_inner<R: Read>(&mut self, input: R, checkpoint: Option<(&str, Option<&str>, &str)>) -> Result<bool, Box<dyn std::error::Error>> {
+    fn enqueue_inner<R: Read>(
+        &mut self,
+        input: R,
+        checkpoint: Option<(&str, Option<&str>, &str)>,
+    ) -> Result<bool, Box<dyn std::error::Error>> {
         let mut bytes = Vec::new();
         input
             .take(MAX_BATCH_BYTES as u64 + 1)
@@ -184,23 +260,52 @@ impl Spool {
                 |r| r.get(0),
             )
             .optional()?;
-        let scope: Option<String> = tx.query_row("SELECT value FROM spool_meta WHERE key='windows_channel'", [], |r| r.get(0)).optional()?;
-        let stored_bookmark: Option<String> = tx.query_row("SELECT value FROM spool_meta WHERE key='windows_bookmark'", [], |r| r.get(0)).optional()?;
+        let scope: Option<String> = tx
+            .query_row(
+                "SELECT value FROM spool_meta WHERE key='windows_channel'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let stored_bookmark: Option<String> = tx
+            .query_row(
+                "SELECT value FROM spool_meta WHERE key='windows_bookmark'",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
         match (scope.as_deref(), checkpoint) {
             (None, None) if stored_bookmark.is_none() => {}
-            (Some(scope), Some((channel, expected, next))) if scope.eq_ignore_ascii_case(channel) && known.is_some() => {
-                if stored_bookmark.as_deref() != expected { return Err("bookmark alterado por outro coletor".into()); }
-                let timestamp_exists: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM spool_meta WHERE key='last_timestamp')", [], |r| r.get(0))?;
-                if timestamp_exists != stored_bookmark.is_some() {
-                    return Err("continuidade inconsistente: bookmark e timestamp não correspondem".into());
+            (Some(scope), Some((channel, expected, next)))
+                if scope.eq_ignore_ascii_case(channel) && known.is_some() =>
+            {
+                if stored_bookmark.as_deref() != expected {
+                    return Err("bookmark alterado por outro coletor".into());
                 }
-                let mut last = match expected { Some(xml) => crate::ingest::bookmark_record(xml, channel)?, None => 0 };
+                let timestamp_exists: bool = tx.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM spool_meta WHERE key='last_timestamp')",
+                    [],
+                    |r| r.get(0),
+                )?;
+                if timestamp_exists != stored_bookmark.is_some() {
+                    return Err(
+                        "continuidade inconsistente: bookmark e timestamp não correspondem".into(),
+                    );
+                }
+                let mut last = match expected {
+                    Some(xml) => crate::ingest::bookmark_record(xml, channel)?,
+                    None => 0,
+                };
                 for event in &events {
                     let record = crate::ingest::windows_record_id(event, channel)?;
-                    if record <= last { return Err("RecordID não avança; possível quebra de continuidade".into()); }
+                    if record <= last {
+                        return Err("RecordID não avança; possível quebra de continuidade".into());
+                    }
                     last = record;
                 }
-                if crate::ingest::bookmark_record(next, channel)? != last { return Err("bookmark não corresponde ao último evento do lote".into()); }
+                if crate::ingest::bookmark_record(next, channel)? != last {
+                    return Err("bookmark não corresponde ao último evento do lote".into());
+                }
             }
             _ => return Err("fila Windows requer commit com bookmark e canal próprios".into()),
         }
@@ -216,7 +321,9 @@ impl Spool {
             |r| r.get(0),
         )?;
         if exists {
-            if checkpoint.is_some() { return Err("lote Windows já existe sem avanço de bookmark".into()); }
+            if checkpoint.is_some() {
+                return Err("lote Windows já existe sem avanço de bookmark".into());
+            }
             tx.commit()?;
             return Ok(false);
         }
@@ -258,113 +365,241 @@ impl Spool {
         port: u16,
         token: &str,
     ) -> Result<usize, Box<dyn std::error::Error>> {
-        validate_destination(port,token)?;
-        let client=Self::client_builder(Duration::from_secs(15)).build()?;
-        self.send_to(&client,&format!("http://127.0.0.1:{port}/v1/events"),token)
+        validate_destination(port, token)?;
+        let client = Self::client_builder(Duration::from_secs(15)).build()?;
+        self.send_to(
+            &client,
+            &format!("http://127.0.0.1:{port}/v1/events"),
+            token,
+        )
     }
     pub fn send_tls_local(
         &mut self,
-        port:u16, token:&str, ca:&Path, cert:&Path, key:&Path,
-    )->Result<usize,Box<dyn std::error::Error>>{
-        validate_destination(port,token)?;
-        let client=Self::tls_client(ca,cert,key,Duration::from_secs(15))?;
-        self.send_to(&client,&format!("https://127.0.0.1:{port}/v1/events"),token)
+        port: u16,
+        token: &str,
+        ca: &Path,
+        cert: &Path,
+        key: &Path,
+    ) -> Result<usize, Box<dyn std::error::Error>> {
+        validate_destination(port, token)?;
+        let client = Self::tls_client(ca, cert, key, Duration::from_secs(15))?;
+        self.send_to(
+            &client,
+            &format!("https://127.0.0.1:{port}/v1/events"),
+            token,
+        )
     }
     /// Run a finite, supervised drain. While waiting for the network, the DB is
     /// not write-locked; another process may append captured events.
-    pub fn run_local(&mut self,port:u16,token:&str,seconds:u64)->Result<DeliveryReport,Box<dyn std::error::Error>>{
-        validate_destination(port,token)?;validate_duration(seconds)?;
-        let client=Self::client_builder(Duration::from_secs(2)).build()?;
-        self.run_delivery(&client,&format!("http://127.0.0.1:{port}/v1/events"),token,seconds)
+    pub fn run_local(
+        &mut self,
+        port: u16,
+        token: &str,
+        seconds: u64,
+    ) -> Result<DeliveryReport, Box<dyn std::error::Error>> {
+        validate_destination(port, token)?;
+        validate_duration(seconds)?;
+        let client = Self::client_builder(Duration::from_secs(2)).build()?;
+        self.run_delivery(
+            &client,
+            &format!("http://127.0.0.1:{port}/v1/events"),
+            token,
+            seconds,
+        )
     }
-    pub fn run_tls_local(&mut self,port:u16,token:&str,seconds:u64,ca:&Path,cert:&Path,key:&Path)->Result<DeliveryReport,Box<dyn std::error::Error>>{
-        validate_destination(port,token)?;validate_duration(seconds)?;
-        let client=Self::tls_client(ca,cert,key,Duration::from_secs(2))?;
-        self.run_delivery(&client,&format!("https://127.0.0.1:{port}/v1/events"),token,seconds)
+    pub fn run_tls_local(
+        &mut self,
+        port: u16,
+        token: &str,
+        seconds: u64,
+        ca: &Path,
+        cert: &Path,
+        key: &Path,
+    ) -> Result<DeliveryReport, Box<dyn std::error::Error>> {
+        validate_destination(port, token)?;
+        validate_duration(seconds)?;
+        let client = Self::tls_client(ca, cert, key, Duration::from_secs(2))?;
+        self.run_delivery(
+            &client,
+            &format!("https://127.0.0.1:{port}/v1/events"),
+            token,
+            seconds,
+        )
     }
-    fn tls_client(ca:&Path,cert:&Path,key:&Path,timeout:Duration)->Result<reqwest::blocking::Client,Box<dyn std::error::Error>>{
+    fn tls_client(
+        ca: &Path,
+        cert: &Path,
+        key: &Path,
+        timeout: Duration,
+    ) -> Result<reqwest::blocking::Client, Box<dyn std::error::Error>> {
         fn pem(path: &Path) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
-            let mut b=Vec::new();
-            std::fs::File::open(path)?.take(131_073).read_to_end(&mut b)?;
-            if b.len()>131_072{return Err("PEM excede limite".into());}
+            let mut b = Vec::new();
+            std::fs::File::open(path)?
+                .take(131_073)
+                .read_to_end(&mut b)?;
+            if b.len() > 131_072 {
+                return Err("PEM excede limite".into());
+            }
             Ok(b)
         }
-        let ca=reqwest::Certificate::from_pem(&pem(ca)?)?;
-        let mut identity=pem(cert)?;identity.push(b'\n');identity.extend(pem(key)?);
-        let identity=reqwest::Identity::from_pem(&identity)?;
-        Ok(Self::client_builder(timeout).use_rustls_tls().tls_built_in_root_certs(false)
-            .add_root_certificate(ca).identity(identity).min_tls_version(reqwest::tls::Version::TLS_1_3).build()?)
+        let ca = reqwest::Certificate::from_pem(&pem(ca)?)?;
+        let mut identity = pem(cert)?;
+        identity.push(b'\n');
+        identity.extend(pem(key)?);
+        let identity = reqwest::Identity::from_pem(&identity)?;
+        Ok(Self::client_builder(timeout)
+            .use_rustls_tls()
+            .tls_built_in_root_certs(false)
+            .add_root_certificate(ca)
+            .identity(identity)
+            .min_tls_version(reqwest::tls::Version::TLS_1_3)
+            .build()?)
     }
-    fn client_builder(timeout:Duration)->reqwest::blocking::ClientBuilder{
-        reqwest::blocking::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).timeout(timeout)
+    fn client_builder(timeout: Duration) -> reqwest::blocking::ClientBuilder {
+        reqwest::blocking::Client::builder()
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(timeout)
     }
-    fn send_to(&mut self,client:&reqwest::blocking::Client,url:&str,token:&str)->Result<usize,Box<dyn std::error::Error>>{
-        let mut delivered=0;
-        for _ in 0..32{
-            match self.send_head(client,url,token)?{Some(count)=>delivered+=count,None=>break}
+    fn send_to(
+        &mut self,
+        client: &reqwest::blocking::Client,
+        url: &str,
+        token: &str,
+    ) -> Result<usize, Box<dyn std::error::Error>> {
+        let mut delivered = 0;
+        for _ in 0..32 {
+            match self.send_head(client, url, token)? {
+                Some(count) => delivered += count,
+                None => break,
+            }
         }
         Ok(delivered)
     }
-    fn run_delivery(&mut self,client:&reqwest::blocking::Client,url:&str,token:&str,seconds:u64)->Result<DeliveryReport,Box<dyn std::error::Error>>{
-        let deadline=Instant::now()+Duration::from_secs(seconds);
-        let mut acknowledged_events=0;
-        let mut attempts=0;
-        let mut retryable_failures=0;
-        let mut delay=Duration::from_millis(250);
-        while Instant::now()<deadline{
-            let sleep=match self.send_head(client,url,token){
-                Ok(Some(count))=>{attempts+=1;acknowledged_events+=count;delay=Duration::from_millis(250);Duration::ZERO}
-                Ok(None)=>{delay=Duration::from_millis(250);Duration::from_millis(250)}
-                Err(DeliveryError::Retryable(_))=>{
-                    attempts+=1;retryable_failures+=1;
-                    let wait=delay;delay=(delay*2).min(Duration::from_secs(8));wait
+    fn run_delivery(
+        &mut self,
+        client: &reqwest::blocking::Client,
+        url: &str,
+        token: &str,
+        seconds: u64,
+    ) -> Result<DeliveryReport, Box<dyn std::error::Error>> {
+        let deadline = Instant::now() + Duration::from_secs(seconds);
+        let mut acknowledged_events = 0;
+        let mut attempts = 0;
+        let mut retryable_failures = 0;
+        let mut delay = Duration::from_millis(250);
+        while Instant::now() < deadline {
+            let sleep = match self.send_head(client, url, token) {
+                Ok(Some(count)) => {
+                    attempts += 1;
+                    acknowledged_events += count;
+                    delay = Duration::from_millis(250);
+                    Duration::ZERO
                 }
-                Err(error)=>return Err(error.into()),
+                Ok(None) => {
+                    delay = Duration::from_millis(250);
+                    Duration::from_millis(250)
+                }
+                Err(DeliveryError::Retryable(_)) => {
+                    attempts += 1;
+                    retryable_failures += 1;
+                    let wait = delay;
+                    delay = (delay * 2).min(Duration::from_secs(8));
+                    wait
+                }
+                Err(error) => return Err(error.into()),
             };
             std::thread::sleep(sleep.min(deadline.saturating_duration_since(Instant::now())));
         }
-        Ok(DeliveryReport{acknowledged_events,attempts,retryable_failures,pending:self.status()?})
+        Ok(DeliveryReport {
+            acknowledged_events,
+            attempts,
+            retryable_failures,
+            pending: self.status()?,
+        })
     }
-    fn send_head(&mut self,client:&reqwest::blocking::Client,url:&str,token:&str)->Result<Option<usize>,DeliveryError>{
+    fn send_head(
+        &mut self,
+        client: &reqwest::blocking::Client,
+        url: &str,
+        token: &str,
+    ) -> Result<Option<usize>, DeliveryError> {
         // Read a committed head without keeping a write transaction across network I/O.
         // Another sender may deliver the same head: the collector deduplicates, and
         // removal is conditional on both sequence and digest. A later head is only
         // observed after some valid ACK for all preceding heads.
-        let item:Option<(i64,String,i64,String)>=self.conn.query_row(
-            "SELECT seq,body,records,digest FROM spool_batches ORDER BY seq LIMIT 1",[],
-            |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?;
-        let Some((seq,body,records,digest))=item else{return Ok(None);};
-        if body.len()>MAX_BATCH_BYTES||records<=0||records>MAX_BATCH_EVENTS as i64
-            ||format!("{:x}",Sha256::digest(body.as_bytes()))!=digest{
+        let item: Option<(i64, String, i64, String)> = self
+            .conn
+            .query_row(
+                "SELECT seq,body,records,digest FROM spool_batches ORDER BY seq LIMIT 1",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .optional()?;
+        let Some((seq, body, records, digest)) = item else {
+            return Ok(None);
+        };
+        if body.len() > MAX_BATCH_BYTES
+            || records <= 0
+            || records > MAX_BATCH_EVENTS as i64
+            || format!("{:x}", Sha256::digest(body.as_bytes())) != digest
+        {
             return Err(DeliveryError::Fatal("lote da fila inconsistente".into()));
         }
-        let records=records as usize;
-        let response=client.post(url).bearer_auth(token).header("Content-Type","application/x-ndjson").body(body).send()
-            .map_err(|_|DeliveryError::Retryable("collector indisponível; lote preservado".into()))?;
-        let status=response.status();
-        if status.as_u16()==429||status.is_server_error(){
-            return Err(DeliveryError::Retryable(format!("collector temporariamente indisponível ({status}); lote preservado")));
+        let records = records as usize;
+        let response = client
+            .post(url)
+            .bearer_auth(token)
+            .header("Content-Type", "application/x-ndjson")
+            .body(body)
+            .send()
+            .map_err(|_| {
+                DeliveryError::Retryable("collector indisponível; lote preservado".into())
+            })?;
+        let status = response.status();
+        if status.as_u16() == 429 || status.is_server_error() {
+            return Err(DeliveryError::Retryable(format!(
+                "collector temporariamente indisponível ({status}); lote preservado"
+            )));
         }
-        if !status.is_success(){
-            return Err(DeliveryError::Fatal(format!("collector rejeitou o lote ({status}); lote preservado")));
+        if !status.is_success() {
+            return Err(DeliveryError::Fatal(format!(
+                "collector rejeitou o lote ({status}); lote preservado"
+            )));
         }
-        let mut answer=Vec::new();
-        response.take(4097).read_to_end(&mut answer).map_err(|_|DeliveryError::Retryable("ACK incompleto; lote preservado".into()))?;
-        if answer.len()>4096{return Err(DeliveryError::Fatal("ack demasiado grande".into()));}
-        let ack:Ack=serde_json::from_slice(&answer).map_err(|_|DeliveryError::Fatal("ack inválido; lote preservado".into()))?;
-        if ack.submitted!=records||ack.new_alerts>records.saturating_mul(128)||ack.batch_sha256!=digest{
+        let mut answer = Vec::new();
+        response
+            .take(4097)
+            .read_to_end(&mut answer)
+            .map_err(|_| DeliveryError::Retryable("ACK incompleto; lote preservado".into()))?;
+        if answer.len() > 4096 {
+            return Err(DeliveryError::Fatal("ack demasiado grande".into()));
+        }
+        let ack: Ack = serde_json::from_slice(&answer)
+            .map_err(|_| DeliveryError::Fatal("ack inválido; lote preservado".into()))?;
+        if ack.submitted != records
+            || ack.new_alerts > records.saturating_mul(128)
+            || ack.batch_sha256 != digest
+        {
             return Err(DeliveryError::Fatal("ack inválido; lote preservado".into()));
         }
-        let deleted=self.conn.execute("DELETE FROM spool_batches WHERE seq=?1 AND digest=?2",params![seq,digest])?;
+        let deleted = self.conn.execute(
+            "DELETE FROM spool_batches WHERE seq=?1 AND digest=?2",
+            params![seq, digest],
+        )?;
         // A concurrent sender may already have removed this acknowledged batch.
-        Ok(Some(if deleted==1{records}else{0}))
+        Ok(Some(if deleted == 1 { records } else { 0 }))
     }
 }
-fn validate_destination(port:u16,token:&str)->Result<(),Box<dyn std::error::Error>>{
-    if port==0||token.len()!=64||!token.bytes().all(|b|b.is_ascii_hexdigit()){return Err("porta ou token inválido".into());}
+fn validate_destination(port: u16, token: &str) -> Result<(), Box<dyn std::error::Error>> {
+    if port == 0 || token.len() != 64 || !token.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("porta ou token inválido".into());
+    }
     Ok(())
 }
-fn validate_duration(seconds:u64)->Result<(),Box<dyn std::error::Error>>{
-    if !(1..=3600).contains(&seconds){return Err("duração de 1 a 3600 segundos".into());}
+fn validate_duration(seconds: u64) -> Result<(), Box<dyn std::error::Error>> {
+    if !(1..=3600).contains(&seconds) {
+        return Err("duração de 1 a 3600 segundos".into());
+    }
     Ok(())
 }

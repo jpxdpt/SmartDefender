@@ -3,10 +3,12 @@ use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet, VecDeque};
 
-#[cfg(feature = "dashboard")]
-pub mod collector;
+#[cfg(any(feature = "journal", feature = "transport"))]
+pub mod capacity;
 #[cfg(feature = "transport")]
 pub mod capture_queue;
+#[cfg(feature = "dashboard")]
+pub mod collector;
 #[cfg(feature = "dashboard")]
 pub mod dashboard;
 #[cfg(feature = "demo-lab")]
@@ -14,23 +16,21 @@ pub mod demo_lab;
 pub mod evaluate;
 pub mod health;
 pub mod ingest;
-pub mod signed_rules;
-#[cfg(feature = "journal")]
-pub mod signed_policy;
+#[cfg(all(feature = "dashboard", feature = "agent"))]
+pub mod investigation_history;
 #[cfg(feature = "agent")]
 pub mod investigator;
 #[cfg(feature = "journal")]
 pub mod journal;
-#[cfg(any(feature="journal",feature="transport"))]
-pub mod capacity;
+#[cfg(all(feature = "dashboard", feature = "agent"))]
+pub mod operators;
+#[cfg(feature = "journal")]
+pub mod signed_policy;
+pub mod signed_rules;
 #[cfg(feature = "transport")]
 pub mod spool;
 #[cfg(all(feature = "dashboard", feature = "agent"))]
 pub mod workflow;
-#[cfg(all(feature = "dashboard", feature = "agent"))]
-pub mod operators;
-#[cfg(all(feature = "dashboard", feature = "agent"))]
-pub mod investigation_history;
 
 const MAX_LABEL: usize = 256;
 const MAX_SUMMARY: usize = 1024;
@@ -45,7 +45,7 @@ pub struct Event {
     pub source: String,
     pub timestamp_utc: DateTime<Utc>,
     pub event_type: String,
-    #[serde(default, skip_serializing_if="Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub health: Option<health::HealthMetrics>,
 }
 
@@ -63,8 +63,10 @@ impl Event {
         {
             return Err("evento inválido ou versão de schema não suportada".into());
         }
-        if let Some(health)=&self.health{
-            if self.source!="defender.agent"||self.event_type!="agent.heartbeat"{return Err("métricas de saúde fora de heartbeat".into());}
+        if let Some(health) = &self.health {
+            if self.source != "defender.agent" || self.event_type != "agent.heartbeat" {
+                return Err("métricas de saúde fora de heartbeat".into());
+            }
             health.validate()?;
         }
         Ok(())
@@ -90,27 +92,47 @@ pub struct Rule {
     pub threshold: usize,
     pub window_seconds: i64,
     pub cooldown_seconds: i64,
-    #[serde(default,skip_serializing_if="Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub metric_filter: Option<MetricFilter>,
 }
-#[derive(Debug,Clone,Copy,Serialize,Deserialize,PartialEq,Eq)]
-#[serde(rename_all="snake_case")]
-pub enum MetricName{CpuBasisPoints,MemoryUsedBasisPoints,TaskCreationsPerSecond}
-#[derive(Debug,Clone,Serialize,Deserialize,PartialEq,Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MetricName {
+    CpuBasisPoints,
+    MemoryUsedBasisPoints,
+    TaskCreationsPerSecond,
+}
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
-pub struct MetricFilter{pub metric:MetricName,pub at_least:u32}
-impl MetricFilter{
-    fn valid(&self)->bool{
-        self.at_least>0&&self.at_least<=match self.metric{MetricName::TaskCreationsPerSecond=>1_000_000,_=>10_000}
+pub struct MetricFilter {
+    pub metric: MetricName,
+    pub at_least: u32,
+}
+impl MetricFilter {
+    fn valid(&self) -> bool {
+        self.at_least > 0
+            && self.at_least
+                <= match self.metric {
+                    MetricName::TaskCreationsPerSecond => 1_000_000,
+                    _ => 10_000,
+                }
     }
-    fn matches(&self,event:&Event)->bool{
-        let Some(h)=&event.health else{return false;};
-        let actual=match self.metric{
-            MetricName::CpuBasisPoints=>h.cpu_basis_points.map(u32::from),
-            MetricName::MemoryUsedBasisPoints=>Some(((u128::from(h.memory_total_bytes.saturating_sub(h.memory_available_bytes))*10000)/u128::from(h.memory_total_bytes.max(1))) as u32),
-            MetricName::TaskCreationsPerSecond=>h.task_creations_per_second
+    fn matches(&self, event: &Event) -> bool {
+        let Some(h) = &event.health else {
+            return false;
         };
-        actual.is_some_and(|value|value>=self.at_least)
+        let actual = match self.metric {
+            MetricName::CpuBasisPoints => h.cpu_basis_points.map(u32::from),
+            MetricName::MemoryUsedBasisPoints => Some(
+                ((u128::from(
+                    h.memory_total_bytes
+                        .saturating_sub(h.memory_available_bytes),
+                ) * 10000)
+                    / u128::from(h.memory_total_bytes.max(1))) as u32,
+            ),
+            MetricName::TaskCreationsPerSecond => h.task_creations_per_second,
+        };
+        actual.is_some_and(|value| value >= self.at_least)
     }
 }
 
@@ -119,7 +141,10 @@ impl Rule {
         self.source.as_ref().is_none_or(|s| s == &event.source)
             && (self.event_type == event.event_type
                 || self.required_event_types.contains(&event.event_type))
-            && self.metric_filter.as_ref().is_none_or(|filter|filter.matches(event))
+            && self
+                .metric_filter
+                .as_ref()
+                .is_none_or(|filter| filter.matches(event))
     }
 }
 
@@ -265,7 +290,12 @@ impl Detector {
                 || rule.window_seconds > MAX_WINDOW_SECONDS
                 || rule.cooldown_seconds < 0
                 || rule.cooldown_seconds > MAX_WINDOW_SECONDS
-                || rule.metric_filter.as_ref().is_some_and(|f|!f.valid()||rule.event_type!="agent.heartbeat"||rule.source.as_deref()!=Some("defender.agent")||!rule.required_event_types.is_empty())
+                || rule.metric_filter.as_ref().is_some_and(|f| {
+                    !f.valid()
+                        || rule.event_type != "agent.heartbeat"
+                        || rule.source.as_deref() != Some("defender.agent")
+                        || !rule.required_event_types.is_empty()
+                })
             {
                 return Err(format!("regra inválida: {}", rule.id));
             }

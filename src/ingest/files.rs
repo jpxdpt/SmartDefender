@@ -111,7 +111,7 @@ where
                     source: "filesystem.notify".into(),
                     timestamp_utc: Utc::now(),
                     event_type: "filesystem.change".into(),
-                    health:None,
+                    health: None,
                 };
                 on_event(Some(event))?;
             }

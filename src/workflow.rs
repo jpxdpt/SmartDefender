@@ -57,7 +57,11 @@ impl Workflow {
     pub fn request(&mut self, alert_id: &str) -> Result<Plan, Box<dyn std::error::Error>> {
         self.request_as(alert_id, "lab_operator")
     }
-    pub fn request_as(&mut self, alert_id: &str, actor: &str) -> Result<Plan, Box<dyn std::error::Error>> {
+    pub fn request_as(
+        &mut self,
+        alert_id: &str,
+        actor: &str,
+    ) -> Result<Plan, Box<dyn std::error::Error>> {
         validate_actor(actor)?;
         if alert_id.is_empty() || alert_id.len() > 4096 {
             return Err("alerta inválido".into());
@@ -254,7 +258,12 @@ fn append_audit(
 }
 
 fn validate_actor(actor: &str) -> Result<(), String> {
-    if actor.is_empty() || actor.len() > 64 || !actor.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b,b'-'|b'_')) {
+    if actor.is_empty()
+        || actor.len() > 64
+        || !actor
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+    {
         return Err("identidade de operador inválida".into());
     }
     Ok(())

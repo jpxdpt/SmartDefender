@@ -226,8 +226,7 @@ fn load_certs(
     path: &Path,
 ) -> Result<Vec<rustls::pki_types::CertificateDer<'static>>, Box<dyn std::error::Error>> {
     use rustls::pki_types::{CertificateDer, pem::PemObject};
-    let certs = CertificateDer::pem_slice_iter(&read_pem(path)?)
-        .collect::<Result<Vec<_>, _>>()?;
+    let certs = CertificateDer::pem_slice_iter(&read_pem(path)?).collect::<Result<Vec<_>, _>>()?;
     if certs.is_empty() {
         return Err("certificado ausente".into());
     }

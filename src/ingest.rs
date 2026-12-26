@@ -96,8 +96,11 @@ pub fn normalize_windows_xml(xml: &str, endpoint_id: &str) -> Result<Event, Stri
     let raw: WindowsEvent =
         quick_xml::de::from_str(xml).map_err(|e| format!("XML Windows inválido: {e}"))?;
     let s = raw.system;
-    if s.channel.trim().is_empty() || s.provider.name.trim().is_empty() || s.record_id == 0
-        || s.channel.contains(':') || s.provider.name.contains(':')
+    if s.channel.trim().is_empty()
+        || s.provider.name.trim().is_empty()
+        || s.record_id == 0
+        || s.channel.contains(':')
+        || s.provider.name.contains(':')
     {
         return Err("metadados Windows incompletos".into());
     }
@@ -170,8 +173,12 @@ struct BookmarkEntry {
     current: String,
 }
 pub fn bookmark_record(xml: &str, channel: &str) -> Result<u64, String> {
-    if xml.is_empty() || xml.len() > MAX_BOOKMARK_BYTES || xml.contains('\0')
-        || xml.contains("<!DOCTYPE") || xml.contains("<!ENTITY") {
+    if xml.is_empty()
+        || xml.len() > MAX_BOOKMARK_BYTES
+        || xml.contains('\0')
+        || xml.contains("<!DOCTYPE")
+        || xml.contains("<!ENTITY")
+    {
         return Err("bookmark XML inválido ou acima do limite".into());
     }
     let mut reader = quick_xml::Reader::from_str(xml);
@@ -179,7 +186,8 @@ pub fn bookmark_record(xml: &str, channel: &str) -> Result<u64, String> {
         match reader.read_event().map_err(|e| e.to_string())? {
             quick_xml::events::Event::Start(e) if e.name().as_ref() == b"BookmarkList" => break,
             quick_xml::events::Event::Decl(_) => {}
-            quick_xml::events::Event::Text(t) if t.as_ref().iter().all(u8::is_ascii_whitespace) => {}
+            quick_xml::events::Event::Text(t) if t.as_ref().iter().all(u8::is_ascii_whitespace) => {
+            }
             _ => return Err("raiz de bookmark inválida".into()),
         }
     }
@@ -188,11 +196,23 @@ pub fn bookmark_record(xml: &str, channel: &str) -> Result<u64, String> {
     let mut depth = 1u8;
     loop {
         match reader.read_event().map_err(|e| e.to_string())? {
-            quick_xml::events::Event::Start(e) if depth == 1 && e.name().as_ref() == b"Bookmark" => depth = 2,
-            quick_xml::events::Event::Empty(e) if depth == 1 && e.name().as_ref() == b"Bookmark" => {}
-            quick_xml::events::Event::End(e) if depth == 2 && e.name().as_ref() == b"Bookmark" => depth = 1,
-            quick_xml::events::Event::End(e) if depth == 1 && e.name().as_ref() == b"BookmarkList" => depth = 0,
-            quick_xml::events::Event::Text(t) if t.as_ref().iter().all(u8::is_ascii_whitespace) => {}
+            quick_xml::events::Event::Start(e)
+                if depth == 1 && e.name().as_ref() == b"Bookmark" =>
+            {
+                depth = 2
+            }
+            quick_xml::events::Event::Empty(e)
+                if depth == 1 && e.name().as_ref() == b"Bookmark" => {}
+            quick_xml::events::Event::End(e) if depth == 2 && e.name().as_ref() == b"Bookmark" => {
+                depth = 1
+            }
+            quick_xml::events::Event::End(e)
+                if depth == 1 && e.name().as_ref() == b"BookmarkList" =>
+            {
+                depth = 0
+            }
+            quick_xml::events::Event::Text(t) if t.as_ref().iter().all(u8::is_ascii_whitespace) => {
+            }
             quick_xml::events::Event::Eof if depth == 0 => break,
             _ => return Err("estrutura de bookmark inválida".into()),
         }
@@ -202,21 +222,33 @@ pub fn bookmark_record(xml: &str, channel: &str) -> Result<u64, String> {
         return Err("bookmark tem de representar um único canal".into());
     }
     let entry = &parsed.entries[0];
-    if !entry.channel.eq_ignore_ascii_case(channel) || entry.record_id == 0
-        || !(entry.current.eq_ignore_ascii_case("true") || entry.current == "1") {
+    if !entry.channel.eq_ignore_ascii_case(channel)
+        || entry.record_id == 0
+        || !(entry.current.eq_ignore_ascii_case("true") || entry.current == "1")
+    {
         return Err("bookmark não corresponde ao canal/posição atual".into());
     }
     Ok(entry.record_id)
 }
 pub fn windows_record_id(event: &Event, channel: &str) -> Result<u64, String> {
-    let source = event.source.split_once(':').ok_or("origem Windows inválida")?;
-    let (id_channel, rest) = event.event_id.split_once(':').ok_or("ID Windows inválido")?;
+    let source = event
+        .source
+        .split_once(':')
+        .ok_or("origem Windows inválida")?;
+    let (id_channel, rest) = event
+        .event_id
+        .split_once(':')
+        .ok_or("ID Windows inválido")?;
     let (record, timestamp) = rest.split_once(':').ok_or("ID Windows inválido")?;
-    if !source.0.eq_ignore_ascii_case(channel) || !id_channel.eq_ignore_ascii_case(channel)
-        || timestamp != event.timestamp_utc.to_rfc3339() {
+    if !source.0.eq_ignore_ascii_case(channel)
+        || !id_channel.eq_ignore_ascii_case(channel)
+        || timestamp != event.timestamp_utc.to_rfc3339()
+    {
         return Err("evento não corresponde ao canal/ID Windows".into());
     }
     let record: u64 = record.parse().map_err(|_| "RecordID inválido")?;
-    if record == 0 { return Err("RecordID inválido".into()); }
+    if record == 0 {
+        return Err("RecordID inválido".into());
+    }
     Ok(record)
 }

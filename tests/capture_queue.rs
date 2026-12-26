@@ -1,9 +1,16 @@
 #![cfg(feature = "transport")]
-use defender_detector::{Event, capture_queue::{CaptureBatch, capture_files}, spool::Spool};
+use defender_detector::{
+    Event,
+    capture_queue::{CaptureBatch, capture_files},
+    spool::Spool,
+};
 use std::{path::Path, time::Duration};
 
 fn events() -> Vec<Event> {
-    include_str!("../examples/events.jsonl").lines().map(|line| serde_json::from_str(line).unwrap()).collect()
+    include_str!("../examples/events.jsonl")
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect()
 }
 
 #[test]
@@ -35,7 +42,10 @@ fn mixed_endpoint_aborts_without_partial_batch() {
 #[test]
 fn queue_must_be_outside_observed_directory() {
     let dir = std::env::temp_dir();
-    let queue = dir.join(format!("defender-test-queue-not-created-{}.db", std::process::id()));
+    let queue = dir.join(format!(
+        "defender-test-queue-not-created-{}.db",
+        std::process::id()
+    ));
     assert!(capture_files("LAB-PC-01", &dir, 1, &queue).is_err());
     assert!(!queue.exists());
 }

@@ -17,7 +17,7 @@ fn e(id: &str, endpoint: &str, seconds: i64, kind: &str) -> Event {
         source: "synthetic".into(),
         timestamp_utc: chrono::DateTime::from_timestamp(1_790_000_000 + seconds, 0).unwrap(),
         event_type: kind.into(),
-        health:None,
+        health: None,
     }
 }
 fn line(e: &Event) -> String {

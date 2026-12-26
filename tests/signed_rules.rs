@@ -16,19 +16,41 @@ fn signed_rules_require_exact_bytes_and_the_pinned_key() {
     let sig = hex(&signature.to_bytes());
     assert!(verify_rule_bytes(data, pubkey.as_bytes(), sig.as_bytes()).is_ok());
     assert!(verify_rule_bytes(b"- id: changed\n", pubkey.as_bytes(), sig.as_bytes()).is_err());
-    assert!(verify_rule_bytes(data, hex(other.verifying_key().as_bytes()).as_bytes(), sig.as_bytes()).is_err());
+    assert!(
+        verify_rule_bytes(
+            data,
+            hex(other.verifying_key().as_bytes()).as_bytes(),
+            sig.as_bytes()
+        )
+        .is_err()
+    );
     assert!(verify_rule_bytes(data, pubkey.as_bytes(), b"broken").is_err());
     assert!(verify_rule_bytes(data, b"broken", sig.as_bytes()).is_err());
     // Signature for a different protocol cannot authorize a rule file.
-    assert!(verify_rule_bytes(data, pubkey.as_bytes(), hex(&key.sign(data).to_bytes()).as_bytes()).is_err());
+    assert!(
+        verify_rule_bytes(
+            data,
+            pubkey.as_bytes(),
+            hex(&key.sign(data).to_bytes()).as_bytes()
+        )
+        .is_err()
+    );
 }
 
 #[test]
 fn cli_fails_closed_when_signature_or_key_missing() {
-    use std::{fs, process::Command, time::{SystemTime, UNIX_EPOCH}};
+    use std::{
+        fs,
+        process::Command,
+        time::{SystemTime, UNIX_EPOCH},
+    };
     let dir = std::env::temp_dir().join(format!(
         "defender-signature-test-{}-{}",
-        std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
     ));
     fs::create_dir(&dir).unwrap();
     let rules = dir.join("rules.yaml");
@@ -38,11 +60,21 @@ fn cli_fails_closed_when_signature_or_key_missing() {
     let key = SigningKey::from_bytes(&[17; 32]);
     fs::write(&key_path, hex(key.verifying_key().as_bytes())).unwrap();
     let events = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/events.jsonl");
-    let run = || Command::new(env!("CARGO_BIN_EXE_defender-detector"))
-        .env("DEFENDER_RULE_VERIFY_KEY", &key_path)
-        .args(["replay"]).arg(&rules).arg(&events).output().unwrap();
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_defender-detector"))
+            .env("DEFENDER_RULE_VERIFY_KEY", &key_path)
+            .args(["replay"])
+            .arg(&rules)
+            .arg(&events)
+            .output()
+            .unwrap()
+    };
     assert!(!run().status.success());
-    fs::write(dir.join("rules.yaml.sig"), hex(&key.sign(&signature_message(bytes)).to_bytes())).unwrap();
+    fs::write(
+        dir.join("rules.yaml.sig"),
+        hex(&key.sign(&signature_message(bytes)).to_bytes()),
+    )
+    .unwrap();
     assert!(run().status.success());
     fs::write(&rules, [bytes.as_slice(), b"\n"].concat()).unwrap();
     assert!(!run().status.success());

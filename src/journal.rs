@@ -289,59 +289,89 @@ impl Journal {
     /// observation, not proof of endpoint security or authenticity beyond transport.
     pub fn telemetry(&self) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
         use chrono::Utc;
-        let now=Utc::now();
-        let mut stmt=self.conn.prepare("SELECT body FROM events ORDER BY seq DESC LIMIT 50")?;
-        let rows=stmt.query_map([],|r|r.get::<_,String>(0))?;
-        let mut recent=Vec::new();
+        let now = Utc::now();
+        let mut stmt = self
+            .conn
+            .prepare("SELECT body FROM events ORDER BY seq DESC LIMIT 50")?;
+        let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+        let mut recent = Vec::new();
         for row in rows {
-            let body=row?;
-            if body.len()>MAX_RECORD_BYTES{return Err("evento persistido excede limite".into());}
-            let event:Event=serde_json::from_str(&body)?;
+            let body = row?;
+            if body.len() > MAX_RECORD_BYTES {
+                return Err("evento persistido excede limite".into());
+            }
+            let event: Event = serde_json::from_str(&body)?;
             event.validate()?;
             recent.push(event);
         }
         let mut stmt=self.conn.prepare("SELECT endpoint,count(*),max(seq),max(CASE WHEN json_extract(body,'$.event_type')='agent.heartbeat' AND json_extract(body,'$.source')='defender.agent' THEN seq END) FROM events GROUP BY endpoint ORDER BY max(seq) DESC LIMIT 100")?;
-        let grouped=stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?,r.get::<_,Option<i64>>(3)?)))?;
-        let mut devices=Vec::new();
-        let mut read=self.conn.prepare("SELECT body FROM events WHERE seq=?1 AND endpoint=?2")?;
+        let grouped = stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, i64>(1)?,
+                r.get::<_, i64>(2)?,
+                r.get::<_, Option<i64>>(3)?,
+            ))
+        })?;
+        let mut devices = Vec::new();
+        let mut read = self
+            .conn
+            .prepare("SELECT body FROM events WHERE seq=?1 AND endpoint=?2")?;
         for entry in grouped {
-            let (endpoint,count,last,heartbeat)=entry?;
-            let decode=|body:String|->Result<Event,Box<dyn std::error::Error>>{
-                if body.len()>MAX_RECORD_BYTES{return Err("evento persistido excede limite".into());}
-                let event:Event=serde_json::from_str(&body)?;event.validate()?;
-                if event.endpoint_id!=endpoint{return Err("endpoint inconsistente".into());}
+            let (endpoint, count, last, heartbeat) = entry?;
+            let decode = |body: String| -> Result<Event, Box<dyn std::error::Error>> {
+                if body.len() > MAX_RECORD_BYTES {
+                    return Err("evento persistido excede limite".into());
+                }
+                let event: Event = serde_json::from_str(&body)?;
+                event.validate()?;
+                if event.endpoint_id != endpoint {
+                    return Err("endpoint inconsistente".into());
+                }
                 Ok(event)
             };
-            let last=decode(read.query_row(params![last,&endpoint],|r|r.get(0))?)?;
-            let beat=heartbeat.map(|seq|read.query_row(params![seq,&endpoint],|r|r.get::<_,String>(0))).transpose()?.map(decode).transpose()?;
-            let state=if let Some(b)=&beat{
-                let age=now.signed_duration_since(b.timestamp_utc).num_seconds();
-                if age < -5{"clock_skew"}else if age<=8{"recent_heartbeat"}else{"stale_heartbeat"}
-            }else{"no_heartbeat"};
+            let last = decode(read.query_row(params![last, &endpoint], |r| r.get(0))?)?;
+            let beat = heartbeat
+                .map(|seq| read.query_row(params![seq, &endpoint], |r| r.get::<_, String>(0)))
+                .transpose()?
+                .map(decode)
+                .transpose()?;
+            let state = if let Some(b) = &beat {
+                let age = now.signed_duration_since(b.timestamp_utc).num_seconds();
+                if age < -5 {
+                    "clock_skew"
+                } else if age <= 8 {
+                    "recent_heartbeat"
+                } else {
+                    "stale_heartbeat"
+                }
+            } else {
+                "no_heartbeat"
+            };
             devices.push(serde_json::json!({"endpoint_id":endpoint,"events":count,"last_event_utc":last.timestamp_utc,"last_heartbeat_utc":beat.as_ref().map(|e|e.timestamp_utc),"health":beat.and_then(|e|e.health),"status":state}));
         }
         Ok(serde_json::json!({"observed_at":now,"devices":devices,"recent_events":recent}))
     }
 
-    pub fn capacity(&self)->Result<crate::capacity::JournalCapacity,Box<dyn std::error::Error>>{
-        let tx=self.conn.unchecked_transaction()?;
-        let (events,alerts)=tx.query_row("SELECT (SELECT count(*) FROM events),(SELECT count(*) FROM alerts)",[],|r|Ok((r.get(0)?,r.get(1)?)))?;
-        crate::capacity::journal_capacity(&tx,events,alerts)
+    pub fn capacity(&self) -> Result<crate::capacity::JournalCapacity, Box<dyn std::error::Error>> {
+        let tx = self.conn.unchecked_transaction()?;
+        let (events, alerts) = tx.query_row(
+            "SELECT (SELECT count(*) FROM events),(SELECT count(*) FROM alerts)",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        crate::capacity::journal_capacity(&tx, events, alerts)
     }
 
     pub fn overview(&self) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
-        let tx=self.conn.unchecked_transaction()?;
-        let events: i64 = tx
-            .query_row("SELECT count(*) FROM events", [], |r| r.get(0))?;
+        let tx = self.conn.unchecked_transaction()?;
+        let events: i64 = tx.query_row("SELECT count(*) FROM events", [], |r| r.get(0))?;
         let endpoints: i64 =
-            tx
-                .query_row("SELECT count(DISTINCT endpoint) FROM events", [], |r| {
-                    r.get(0)
-                })?;
-        let count: i64 = tx
-            .query_row("SELECT count(*) FROM alerts", [], |r| r.get(0))?;
-        let mut stmt = tx
-            .prepare("SELECT body FROM alerts ORDER BY seq DESC LIMIT 100")?;
+            tx.query_row("SELECT count(DISTINCT endpoint) FROM events", [], |r| {
+                r.get(0)
+            })?;
+        let count: i64 = tx.query_row("SELECT count(*) FROM alerts", [], |r| r.get(0))?;
+        let mut stmt = tx.prepare("SELECT body FROM alerts ORDER BY seq DESC LIMIT 100")?;
         let mut rows = stmt.query([])?;
         let mut alerts = Vec::new();
         let mut bytes = 0usize;
@@ -354,11 +384,10 @@ impl Journal {
             alerts.push(serde_json::from_str::<serde_json::Value>(&body)?);
         }
         let incident_count: i64 =
-            tx
-                .query_row("SELECT count(*) FROM incidents", [], |r| r.get(0))?;
+            tx.query_row("SELECT count(*) FROM incidents", [], |r| r.get(0))?;
         let mut stmt=tx.prepare("SELECT incident_id,endpoint,first_utc,last_utc,severity,alert_count,status FROM incidents ORDER BY last_utc DESC,incident_id LIMIT 100")?;
         let incidents=stmt.query_map([],|r|Ok(serde_json::json!({"incident_id":r.get::<_,String>(0)?,"endpoint_id":r.get::<_,String>(1)?,"first_utc":r.get::<_,i64>(2)?,"last_utc":r.get::<_,i64>(3)?,"severity":r.get::<_,i64>(4)?,"alert_count":r.get::<_,i64>(5)?,"status":r.get::<_,String>(6)?})))?.collect::<Result<Vec<_>,_>>()?;
-        let capacity=crate::capacity::journal_capacity(&tx,events,count)?;
+        let capacity = crate::capacity::journal_capacity(&tx, events, count)?;
         Ok(
             serde_json::json!({"events":events,"endpoints":endpoints,"alerts":count,"incidents":incident_count,"recent_incidents":incidents,"recent_alerts":alerts,"mode":"observation_only","capacity":capacity,"version":env!("CARGO_PKG_VERSION")}),
         )

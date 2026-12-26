@@ -23,7 +23,7 @@ fn main() {
                 "synthetic.benign"
             }
             .into(),
-            health:None,
+            health: None,
         };
         let t = Instant::now();
         alerts += detector.process(event).expect("within demo bounds").len();
